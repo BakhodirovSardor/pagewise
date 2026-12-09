@@ -1,0 +1,12 @@
+{
+  "name": "pagewise",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Book review website with Supabase",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "start": "node dev-server.js"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Pagewise: read book reviews, rate books, compare genres and download free textbooks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E📚%3C/text%3E%3C/svg%3E">
+<title>Pagewise · Book reviews</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16262d;--mute:#6b7d84;--teal:#0f9b8e;--teald:#0b7a70;--tint:#eef8f6;--line:#e4ecee;--bg:#fff;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--ink:#e8f1f3;--mute:#98adb4;--tint:#12302d;--line:#27393e;--bg:#0f1a1d;--card:#16252a}}
+*{box-sizing:border-box}
+body{margin:0;font:400 16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg) radial-gradient(circle at 92% 8%,var(--tint) 0,transparent 28%) no-repeat}
+a{color:inherit}
+header,main,footer{max-width:960px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;gap:20px;padding-top:18px;padding-bottom:18px;flex-wrap:wrap}
+.logo{font:600 22px Fraunces,serif;text-decoration:none;margin-right:auto}
+nav a{margin-right:16px;text-decoration:none;font-size:14px;color:var(--mute)}
+nav a:hover{color:var(--ink)}
+.btn{display:inline-block;background:var(--teal);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:600 14px inherit;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--teald)}.btn.alt{background:var(--tint);color:var(--teald)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h1{font:600 40px/1.15 Fraunces,serif;margin:28px 0 8px}h2{font:600 24px Fraunces,serif;margin:36px 0 12px}
+.mute{color:var(--mute)}.sm{font-size:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-width:100%}
+input[type=search]{flex:1;min-width:200px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 13px;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.on,.chip:has(input:checked){background:var(--teal);color:#fff;border-color:var(--teal)}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;display:flex;flex-direction:column;box-shadow:0 6px 20px rgba(15,60,60,.07)}
+.card h3{margin:10px 0 2px;font-size:16px}
+.cover-wrap{position:relative;aspect-ratio:2/3;border-radius:6px 12px 12px 6px;overflow:hidden;box-shadow:inset 8px 0 0 rgba(0,0,0,.12),0 8px 18px rgba(0,0,0,.18);width:100%}
+.cover{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;font:600 20px/1.2 Fraunces,serif;color:#16262d;object-fit:cover}
+.pdf-badge{position:absolute;top:8px;right:8px;background:rgba(15,26,29,.82);color:#fff;font:800 11px/1 'Plus Jakarta Sans',sans-serif;padding:4px 7px;border-radius:6px;letter-spacing:.04em;backdrop-filter:blur(4px)}
+.reader{width:100%;height:calc(100vh - 190px);min-height:480px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.detail{display:grid;grid-template-columns:1fr 260px;gap:36px;align-items:start}
+@media(max-width:700px){.detail{grid-template-columns:1fr}.detail .cov{order:-1;max-width:220px}}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:600px){.row{grid-template-columns:1fr}}
+form{display:grid;gap:12px;max-width:520px}
+.stat{font:800 34px 'Plus Jakarta Sans';color:var(--teald)}
+.err{background:#fde8e8;color:#8a1c1c;padding:10px 14px;border-radius:10px;margin:12px 0}
+footer{padding-top:50px;padding-bottom:40px;text-align:center;color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-3px)}}
+</style></head><body>
+<header><a class="logo" href="#/">Pagewise</a>
+<nav><a href="#/">All books</a><a href="#/compare">Compare</a><a href="#/for-you">For you</a></nav>
+<a class="btn" href="#/suggest">Suggest a book</a></header>
+<main id="app"></main>
+<footer>Pagewise · a class project about books we love</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const sb = SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY ? supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+const ADJ = ['gripping','inspiring','funny','slow','emotional','thoughtful','fast-paced','practical'];
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---- demo data (same shape the database returns) ----
+const DEMO = [
+ ['Ikigai','Héctor García & Francesc Miralles',2016,'#f3d9d6',['Self-development'],'Explains how a sense of purpose, healthy eating and small daily joys can help you live longer and happier.','https://covers.openlibrary.org/b/isbn/9780143130727-L.jpg',null],
+ ['Why We Sleep','Matthew Walker',2017,'#c9d3f5',['Science'],'A sleep scientist explains how good sleep makes us healthier, safer, smarter and more productive.','https://covers.openlibrary.org/b/isbn/9781501144318-L.jpg',null],
+ ['Atomic Habits','James Clear',2018,'#f6c177',['Self-development'],'A practical guide to building good habits and breaking bad ones through tiny daily changes.','https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg',null],
+ ['The Hobbit','J.R.R. Tolkien',1937,'#a9c8a0',['Fantasy'],'A quiet hobbit joins a band of dwarves on a dangerous journey to win back their treasure from a dragon.','https://covers.openlibrary.org/b/isbn/9780547928227-L.jpg',null],
+ ['Dune','Frank Herbert',1965,'#e3b27a',['Sci-fi'],"A young nobleman's family takes control of a desert planet, the only source of the most valuable substance in the universe.",'https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg',null],
+ ['Pride and Prejudice','Jane Austen',1813,'#e8c1d4',['Classic'],'Elizabeth Bennet learns that first impressions can be wrong, in a witty story about love, money and manners.','https://covers.openlibrary.org/b/isbn/9780141439518-L.jpg','https://www.gutenberg.org/ebooks/1342.html.images'],
+ ['Foundations of Computer Science (4th Edition)','Behrouz Forouzan',2018,'#c5d9e8',['Computer Science','Textbooks'],'Comprehensive introduction to computer science fundamentals, data representation, hardware, operating systems, networks, and algorithms.','https://covers.openlibrary.org/b/isbn/9781473751040-L.jpg','https://drive.google.com/file/d/1qx--17mQzYWXPvlKZyYd-ByV7AT7Y9Kk/view?usp=drivesdk'],
+ ['Tarbiya (10-sinf darsligi)','N. Ismatova, Z. Zamonov et al.',2021,'#f3e5ab',['Textbooks'],"Baxt va muvaffaqiyat sirlari — 10-sinf o'quvchilari uchun umumiy o'rta ta'lim maktablari darsligi.",'https://drive.google.com/thumbnail?id=11hE06cRvylbrSXucLKzbh-I5AKaIRfKX&sz=w600','https://drive.google.com/file/d/11hE06cRvylbrSXucLKzbh-I5AKaIRfKX/view?usp=drivesdk'],
+ ['Adabiyot (9-sinf darsligi, 2025)','Respublika ta’lim markazi',2025,'#d8e2dc',['Textbooks'],"Umumiy o'rta ta'lim maktablarining 9-sinfi uchun Adabiyot fanidan 2025-yilgi darslik.",'https://drive.google.com/thumbnail?id=1ca-EvPWzLGRKkd6w78d4gpjJV-RBe_R_&sz=w600','https://drive.google.com/file/d/1ca-EvPWzLGRKkd6w78d4gpjJV-RBe_R_/view?usp=drivesdk'],
+ ['Adabiyot (9-sinf darsligi, 2019)','Q. Yo’ldoshev, V. Qodirov, J. Yo’ldoshbekov',2019,'#e2ece9',['Textbooks'],"Umumiy o'rta ta'lim maktablarining 9-sinfi uchun Adabiyot fanidan 4-nashr darslik.",'https://drive.google.com/thumbnail?id=1h8t1ktLF_Xk_vC1lcg99NOW7vQcmJNuY&sz=w600','https://drive.google.com/file/d/1h8t1ktLF_Xk_vC1lcg99NOW7vQcmJNuY/view?usp=drivesdk'],
+ ['Adabiyot (8-sinf darsligi)','Respublika ta’lim markazi',2022,'#dfe7fd',['Textbooks'],"Umumiy o'rta ta'lim maktablarining 8-sinfi uchun Adabiyot darsligi.",'https://drive.google.com/thumbnail?id=1KsvinRSoSdfAeMWs60wraeGCowlyR1wp&sz=w600','https://drive.google.com/file/d/1KsvinRSoSdfAeMWs60wraeGCowlyR1wp/view?usp=drivesdk'],
+ ['Jahon tarixi (8-sinf darsligi)','Maktabgacha va maktab ta’limi vazirligi',2024,'#fde4cf',['Textbooks'],"XIII–XV asrlar jahon tarixi — 8-sinf uchun yangi nashr darslik.",'https://drive.google.com/thumbnail?id=1Elb95vbEWcmhaaRNb0q0MN11jXjP1LLp&sz=w600','https://drive.google.com/file/d/1Elb95vbEWcmhaaRNb0q0MN11jXjP1LLp/view?usp=drivesdk'],
+ ['Tabiiy fanlar (5-sinf, Qoraqalpoq tilida)','Respublika ta’lim markazi',2024,'#cdeac0',['Textbooks'],"5-sinf o'quvchilari uchun Qoraqalpoq tilidagi tabiiy fanlar darsligi.",'https://drive.google.com/thumbnail?id=1a0RGeK1O5BsmIL95VchKYtROiUvwV_5Q&sz=w600','https://drive.google.com/file/d/1a0RGeK1O5BsmIL95VchKYtROiUvwV_5Q/view?usp=drivesdk'],
+ ['Русский язык как иностранный (10 класс)','М. Н. Коношонок и др.',2022,'#ffd6a5',['Textbooks'],'Учебник для 10 класса школ среднего общего образования с узбекским и другими языками обучения (уровень В1+).','https://drive.google.com/thumbnail?id=1_r9zLB8EP5DmqlbCkXPNxUQ-CdTWD6wy&sz=w600','https://drive.google.com/file/d/1_r9zLB8EP5DmqlbCkXPNxUQ-CdTWD6wy/view?usp=drivesdk'],
+ ['Русский язык как иностранный (9 класс, 2022)','О. Я. Веч, М. Ю. Иванцова, Н. Т. Юлдашева',2022,'#fdffb6',['Textbooks'],'Учебник для 9 класса школ среднего общего образования с узбекским и другими языками обучения (уровень В1.3).','https://drive.google.com/thumbnail?id=1UoGk4eTBCXWOBLwx4Ht8hRXWb3bhYHVA&sz=w600','https://drive.google.com/file/d/1UoGk4eTBCXWOBLwx4Ht8hRXWb3bhYHVA/view?usp=drivesdk'],
+ ['Русский язык (9 класс, 2019)','Р. М. Усманова, К. Н. Кадиров',2019,'#caffbf',['Textbooks'],'Учебник для 9 класса школ общего среднего образования с узбекским и другими языками обучения.','https://drive.google.com/thumbnail?id=1SxCwJ5hzAnmRz9Kj1fU0bHIcyFD95394&sz=w600','https://drive.google.com/file/d/1SxCwJ5hzAnmRz9Kj1fU0bHIcyFD95394/view?usp=drivesdk'],
+ ['Русский язык как иностранный (8 класс)','О. Я. Веч, Е. В. Ардатова, Н. Т. Юлдашева',2022,'#9bf6ff',['Textbooks'],'Учебник для 8 класса школ среднего общего образования с узбекским и другими языками обучения (уровень В1.2).','https://drive.google.com/thumbnail?id=1Hv-2Z3pJUoprn3fqA5v2CPfVW8irIDYU&sz=w600','https://drive.google.com/file/d/1Hv-2Z3pJUoprn3fqA5v2CPfVW8irIDYU/view?usp=drivesdk'],
+ ['Русский язык как иностранный (3 класс)','З. Х. Абдураимова и др.',2022,'#bdb2ff',['Textbooks'],'Учебник для 3 класса школ среднего общего образования с узбекским и другими языками обучения (уровень А1.2).','https://drive.google.com/thumbnail?id=1ssvJNt2YGm_3VbbKJV5y-4xW17Y0bsRv&sz=w600','https://drive.google.com/file/d/1ssvJNt2YGm_3VbbKJV5y-4xW17Y0bsRv/view?usp=drivesdk']
+];
+const DEMO_REV = [
+ [0,'Mia',5,'I liked this book a lot. It is calm and inspiring, and I want to try its ideas.',['inspiring','thoughtful']],
+ [1,'Omar',5,'Surprising and full of facts. I now go to bed earlier!',['thoughtful','practical']],
+ [2,'Lena',5,'Clear, practical and easy to read. Better than most self-help books.',['practical','inspiring']],
+ [3,'Sam',4,'A fun and cosy adventure, but the middle is a little slow.',['funny','slow']],
+ [4,'Aida',4,'A huge and gripping world. It is longer and more serious than I expected.',['gripping','thoughtful']],
+ [5,'Nina',5,'Witty and romantic. The dialogue is sharper than in modern novels.',['funny','emotional']],
+ [6,'Sardor',5,'Essential CS textbook covering architecture, networking, and data representation clearly.',['thoughtful','practical']]
+];
+let demoBooks = DEMO.map((d,i)=>({id:i+1,title:d[0],author:d[1],year:d[2],color:d[3],genres:d[4],description:d[5],cover_url:d[6],pdf_url:d[7],reviews:[]}));
+DEMO_REV.forEach(r=>demoBooks[r[0]].reviews.push({reviewer_name:r[1],rating:r[2],body:r[3],adjectives:r[4]}));
+
+// ---- data layer ----
+let books = [];
+async function load(){
+  if(!sb){ books = demoBooks; return; }
+  const {data,error} = await sb.from('books').select('*, book_genres(genres(name)), reviews(*)').order('title');
+  if(error) throw error;
+  books = data.map(b=>({...b, genres:b.book_genres.map(x=>x.genres.name)}));
+}
+async function addRow(table,row,demoFn){
+  if(!sb){ demoFn(); return; }
+  const {error} = await sb.from(table).insert(row); if(error) throw error;
+}
+const avg = r => r.length ? r.reduce((s,x)=>s+x.rating,0)/r.length : 0;
+const pct = r => r.length ? Math.round(avg(r)/5*100)+'%' : 'No ratings';
+const allGenres = () => [...new Set(books.flatMap(b=>b.genres))].sort();
+const topAdj = r => { const c={}; r.forEach(x=>(x.adjectives||[]).forEach(a=>c[a]=(c[a]||0)+1)); return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]); };
+
+// Automatic fallback to styled color cover if an external cover URL fails to load
+window.coverFallback = (img, title, color) => {
+  const div = document.createElement('div');
+  div.className = 'cover';
+  div.style.background = color || '#cfe9e5';
+  div.setAttribute('role', 'img');
+  div.setAttribute('aria-label', 'Cover of ' + title);
+  div.textContent = title;
+  img.replaceWith(div);
+};
+
+const cover = b => `<div class="cover-wrap">${b.pdf_url ? '<span class="pdf-badge">PDF</span>' : ''}${
+  b.cover_url
+    ? `<img class="cover" src="${esc(b.cover_url)}" alt="Cover of ${esc(b.title)}" loading="lazy" onerror="coverFallback(this, ${esc(JSON.stringify(b.title))}, ${esc(JSON.stringify(b.color||'#cfe9e5'))})">`
+    : `<div class="cover" style="background:${esc(b.color||'#cfe9e5')}" role="img" aria-label="Cover of ${esc(b.title)}">${esc(b.title)}</div>`
+}</div>`;
+
+const card = b => `<a class="card" href="#/book/${b.id}">${cover(b)}<h3>${esc(b.title)}</h3><div class="mute sm">${esc(b.author)}</div><div class="sm" style="margin-top:auto;padding-top:6px"><span class="pct">${pct(b.reviews)}</span> · ${b.reviews.length} review${b.reviews.length==1?'':'s'}</div></a>`;
+
+// ---- views ----
+
+// PDF helpers: Google Drive links become embeddable "preview" links
+const pdfLinks = url => { const m = String(url).match(/\/d\/([\w-]+)/) || String(url).match(/[?&]id=([\w-]+)/);
+  return m ? {embed:`https://drive.google.com/file/d/${m[1]}/preview`, download:`https://drive.google.com/uc?export=download&id=${m[1]}`, open:`https://drive.google.com/file/d/${m[1]}/view`}
+           : {embed:url, download:url, open:url}; };
+const isbn = b => (String(b.cover_url||'').match(/isbn\/(\d{10,13})/)||[])[1];
+function reader(id){
+  const b = books.find(x=>x.id==id);
+  if(!b || !b.pdf_url){ app.innerHTML='<p>This book has no PDF. <a href="#/">Go back to all books</a></p>'; return; }
+  const l = pdfLinks(b.pdf_url);
+  app.innerHTML = `<p><a href="#/book/${b.id}" class="sm">← Back to ${esc(b.title)}</a></p>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1 style="font-size:26px;margin:4px auto 4px 0">${esc(b.title)}</h1>
+  <a class="btn alt" href="${esc(l.open)}" target="_blank" rel="noopener">Open full screen</a><a class="btn alt" href="${esc(l.download)}" target="_blank" rel="noopener">Download</a></div>
+  <iframe class="reader" src="${esc(l.embed)}" title="Reading ${esc(b.title)}" allow="fullscreen" loading="lazy"></iframe>
+  <p class="sm mute">The book not loading? Use <b>Open full screen</b>. The file must be shared as "Anyone with the link".</p>`;
+}
+let f = {q:'',g:'',s:'rating'};
+function home(){
+  app.innerHTML = `<h1>Find your next good read</h1><p class="mute">Search books, read honest reviews and give your own rating.</p>
+  <div class="bar"><input id="q" type="search" placeholder="Search by title or author" aria-label="Search books" value="${esc(f.q)}">
+  <select id="s" aria-label="Sort books"><option value="rating">Best rated</option><option value="new">Newest</option><option value="title">Title A–Z</option></select></div>
+  <div class="chips" id="chips"></div><div class="grid" id="list"></div>`;
+  $('#s').value = f.s;
+  $('#q').oninput = e => { f.q = e.target.value; list(); };
+  $('#s').onchange = e => { f.s = e.target.value; list(); };
+  list();
+}
+function list(){
+  $('#chips').innerHTML = ['',...allGenres()].map(g=>`<button class="chip ${f.g===g?'on':''}" data-g="${esc(g)}">${g||'All genres'}</button>`).join('');
+  document.querySelectorAll('[data-g]').forEach(c=>c.onclick=()=>{f.g=c.dataset.g;list();});
+  const q = f.q.toLowerCase();
+  let r = books.filter(b=>(!f.g||b.genres.includes(f.g)) && (b.title+' '+b.author).toLowerCase().includes(q));
+  r.sort((a,b)=> f.s==='title' ? a.title.localeCompare(b.title) : f.s==='new' ? (b.year||0)-(a.year||0) : avg(b.reviews)-avg(a.reviews));
+  $('#list').innerHTML = r.map(card).join('') || '<p class="mute">No books match. Try another word or genre, or suggest this book.</p>';
+}
+function detail(id){
+  const b = books.find(x=>x.id==id); if(!b){ app.innerHTML='<p>Book not found. <a href="#/">Go back to all books</a></p>'; return; }
+  const more = books.filter(x=>x.id!==b.id && x.genres.some(g=>b.genres.includes(g))).slice(0,3);
+  const rest = more.length ? more : books.filter(x=>x.id!==b.id).slice(0,3);
+  app.innerHTML = `<p><a href="#/" class="sm">← Go back to all books</a></p>
+  <div class="detail"><div><h1 style="margin-top:8px">${esc(b.title)}</h1><div class="mute">${esc(b.author)}${b.year?' · '+b.year:''}</div>
+  <p>${b.genres.map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</p>
+  <p><span class="stat">${pct(b.reviews)}</span> <span class="mute sm">${b.reviews.length} review${b.reviews.length==1?'':'s'}${topAdj(b.reviews).length?' · readers say: '+topAdj(b.reviews).join(', '):''}</span></p>
+  ${b.pdf_url ? `<div class="actions"><a class="btn" href="#/read/${b.id}">Read book</a><a class="btn alt" href="${esc(pdfLinks(b.pdf_url).download)}" target="_blank" rel="noopener">Download</a></div>` : (isbn(b) ? `<div class="actions"><a class="btn alt" href="https://openlibrary.org/isbn/${isbn(b)}" target="_blank" rel="noopener">Borrow from Open Library ↗</a></div><p class="sm mute" style="margin-top:-6px">This book is under copyright, so there is no free PDF. Open Library lends it for free.</p>` : '')}
+  <p><b>Description:</b> ${esc(b.description)}</p>
+  <h2>Reviews</h2>${b.reviews.map(r=>`<div class="rev"><b>${esc(r.reviewer_name)}</b> <span class="pct">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span><p style="margin:4px 0">${esc(r.body)}</p>${(r.adjectives||[]).map(a=>`<span class="pill">${esc(a)}</span>`).join('')}</div>`).join('') || '<p class="mute">No reviews yet. Be the first!</p>'}
+  <h2>Write a review</h2><form id="rf"><input name="n" placeholder="Your name" required maxlength="40" aria-label="Your name">
+  <select name="r" aria-label="Rating"><option value="5">★★★★★ Excellent</option><option value="4">★★★★ Good</option><option value="3">★★★ OK</option><option value="2">★★ Weak</option><option value="1">★ Poor</option></select>
+  <textarea name="t" rows="3" required maxlength="1000" placeholder="What did you think? Use adjectives!" aria-label="Your review"></textarea>
+  <div class="chips">${ADJ.map(a=>`<label class="chip"><input type="checkbox" name="a" value="${a}">${a}</label>`).join('')}</div>
+  <button class="btn">Post review</button><div id="msg"></div></form></div>
+  <div class="cov">${cover(b)}</div></div>
+  <h2>Read more</h2><div class="grid">${rest.map(card).join('')}</div>`;
+  $('#rf').onsubmit = async e => { e.preventDefault(); const d = new FormData(e.target);
+    const row = {book_id:b.id, reviewer_name:d.get('n').trim(), rating:+d.get('r'), body:d.get('t').trim(), adjectives:d.getAll('a')};
+    try{ await addRow('reviews',row,()=>b.reviews.push(row)); await load(); detail(id); }
+    catch(err){ $('#msg').innerHTML = `<div class="err">Could not save your review: ${esc(err.message)}</div>`; } };
+}
+let cmp = ['',''];
+function compare(){
+  const items = [...books.map(b=>({k:'b'+b.id,n:b.title,r:b.reviews,c:1})), ...allGenres().map(g=>({k:'g'+g,n:g+' (genre)',r:books.filter(b=>b.genres.includes(g)).flatMap(b=>b.reviews),c:books.filter(b=>b.genres.includes(g)).length}))];
+  if(!cmp[0]) cmp = [items[0].k, items[2].k];
+  const sel = i => `<select id="c${i}" aria-label="Item ${i+1}">${items.map(x=>`<option value="${esc(x.k)}" ${x.k===cmp[i]?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
+  const col = i => { const x = items.find(y=>y.k===cmp[i]); return `<div class="card">${sel(i)}<p class="stat">${pct(x.r)}</p><p class="sm">${x.r.length} reviews · ${x.c} book${x.c==1?'':'s'}<br>Common words: <b>${topAdj(x.r).join(', ')||'none yet'}</b></p></div>`; };
+  app.innerHTML = `<h1>Compare</h1><p class="mute">Pick two books or two genres. Which one is higher rated?</p><div class="row">${col(0)}${col(1)}</div>`;
+  [0,1].forEach(i=>$('#c'+i).onchange=e=>{cmp[i]=e.target.value;compare();});
+}
+let pick = {g:new Set(), a:new Set()};
+function foryou(){
+  app.innerHTML = `<h1>Books for you</h1><p class="mute">Choose what you like. We rank books by matching genres, matching adjectives and rating.</p>
+  <h2 style="font-size:18px">Genres I like</h2><div class="chips">${allGenres().map(g=>`<label class="chip"><input type="checkbox" data-k="g" value="${esc(g)}" ${pick.g.has(g)?'checked':''}>${esc(g)}</label>`).join('')}</div>
+  <h2 style="font-size:18px">Words I like in a book</h2><div class="chips">${ADJ.map(a=>`<label class="chip"><input type="checkbox" data-k="a" value="${a}" ${pick.a.has(a)?'checked':''}>${a}</label>`).join('')}</div>
+  <div id="rec" class="grid"></div>`;
+  document.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{ pick[c.dataset.k][c.checked?'add':'delete'](c.value); rec(); });
+  rec();
+}
+function rec(){
+  if(!pick.g.size && !pick.a.size){ $('#rec').innerHTML = '<p class="mute">Pick at least one genre or word to see recommendations.</p>'; return; }
+  const out = books.map(b=>{ const adjs = b.reviews.flatMap(r=>r.adjectives||[]), gm = b.genres.filter(g=>pick.g.has(g)), am = [...pick.a].filter(a=>adjs.includes(a));
+    return {b, gm, am, s: gm.length*3 + am.length*2 + avg(b.reviews)}; }).filter(x=>x.gm.length||x.am.length).sort((x,y)=>y.s-x.s).slice(0,6);
+  $('#rec').innerHTML = out.map(x=>card(x.b).replace('</a>',`<div class="sm mute">Why: ${[...x.gm,...x.am].join(', ')}</div></a>`)).join('') || '<p class="mute">No match yet. Try different choices.</p>';
+}
+function suggest(){
+  app.innerHTML = `<h1>Suggest a book</h1><p class="mute">Tell us which book we should add next.</p>
+  <form id="sf"><input name="t" placeholder="Book title" required maxlength="150" aria-label="Book title"><input name="a" placeholder="Author" maxlength="150" aria-label="Author">
+  <textarea name="n" rows="3" maxlength="500" placeholder="Why should we add it?" aria-label="Why"></textarea><button class="btn">Send suggestion</button><div id="msg"></div></form>`;
+  $('#sf').onsubmit = async e => { e.preventDefault(); const d = new FormData(e.target);
+    try{ await addRow('suggestions',{title:d.get('t').trim(),author:d.get('a').trim(),note:d.get('n').trim()},()=>{}); $('#msg').innerHTML='<p class="pct">Thank you! Your suggestion was sent.</p>'; e.target.reset(); }
+    catch(err){ $('#msg').innerHTML = `<div class="err">Could not send: ${esc(err.message)}</div>`; } };
+}
+async function route(){
+  const [v,id] = location.hash.slice(2).split('/'); window.scrollTo(0,0);
+  ({'':home,book:()=>detail(id),read:()=>reader(id),compare,'for-you':foryou,suggest}[v]||home)();
+}
+(async()=>{ try{ await load(); route(); addEventListener('hashchange',route); if(!sb) app.insertAdjacentHTML('afterbegin','<p class="sm mute">Demo mode: sample books, nothing is saved. Add your Supabase keys to go live.</p>'); }
+ catch(e){ app.innerHTML = `<div class="err">Could not load books: ${esc(e.message)}. Check your Supabase URL, key and that schema.sql was run.</div>`; } })();
+</script></body></html>
