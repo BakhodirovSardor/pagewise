@@ -43,10 +43,10 @@ update books set film = v.f, characters = v.c::jsonb from (values
     {"name":"Mr Wickham","about":"a charming officer who hides the truth"}]')
 ) as v(t, f, c) where books.title = v.t;
 
--- Sample reviews: the original ones get longer, better-structured text, and new ones are added
-drop table if exists seed_reviews;
-create temp table seed_reviews (title text, n text, r int, body text, a text[], ca text[], fo text);
-insert into seed_reviews values
+-- Sample reviews: the original ones get longer, better-structured text, and new ones are added.
+-- One single statement (no temporary table): the Supabase SQL Editor does not keep temporary tables
+-- between statements. "upd" rewrites the reviews that already exist; the final insert adds the missing ones.
+with s(title, n, r, body, a, ca, fo) as (values
   ('Ikigai','Mia',5,'Ikigai is about finding your reason to get up every morning. The authors visited Okinawa in Japan, where many people live past 100, and they describe their simple daily habits. I found the book calm and inspiring, and the short chapters make it easy to read. I would recommend it to anyone who feels stressed or lost. If you like books about happiness, you will love this one.','{inspiring,thoughtful,practical}','{}',null),
   ('Ikigai','Timur',4,'A short and thoughtful book about living a long and happy life. Some ideas, like eating until you are 80% full, are very practical. However, a few chapters repeat the same message, so the middle felt a little slow. Overall, it is a good choice for a quiet weekend.','{thoughtful,slow}','{}',null),
   ('Why We Sleep','Omar',5,'Matthew Walker explains why sleep is one of the most important things for our health. The book is full of surprising facts: for example, people who sleep less than six hours a night get ill more often. It is more scientific than most self-help books, but the language is still clear. After reading it, I go to bed earlier. I would recommend it to every student before exams!','{thoughtful,practical}','{}',null),
@@ -60,14 +60,14 @@ insert into seed_reviews values
   ('Dune','Rustam',5,'One of the greatest science-fiction novels ever written. The new films look incredible, but the book explains what the characters think and feel much better. Baron Harkonnen is a truly cruel and selfish villain, and Chani is brave and loyal.','{gripping,emotional}','{selfish,loyal}','book'),
   ('Pride and Prejudice','Nina',5,'Pride and Prejudice is a witty story about Elizabeth Bennet and the proud Mr Darcy. At first they dislike each other, but slowly they learn that first impressions can be wrong. Elizabeth is clever and brave, and she is not afraid to say what she thinks. The dialogue is sharper than in many modern novels. If you enjoy romantic stories, you should read this classic.','{funny,emotional}','{clever,proud}','book'),
   ('Pride and Prejudice','Kamila',4,'The language is old-fashioned, so the first chapters were slow for me. Once I got used to it, though, I could not stop reading. Jane is the kindest character in the book. The 2005 film is beautiful, and I think it is easier to understand than the book.','{emotional,slow}','{kind,proud}','film'),
-  ('Foundations of Computer Science (4th Edition)','Sardor',5,'An essential textbook for anyone who is starting computer science. It explains data representation, computer hardware, operating systems, networks and algorithms in clear, simple English. Every chapter has diagrams, key terms and practice questions, which makes it practical for self-study. Some chapters are quite dense, but they are well organised. I would recommend it to every student who wants to work in IT.','{thoughtful,practical}','{}',null);
-
-update reviews set rating = s.r, body = s.body, adjectives = s.a, character_adjectives = s.ca, film_opinion = s.fo
-from books b, seed_reviews s
-where reviews.book_id = b.id and b.title = s.title and reviews.reviewer_name = s.n and reviews.user_id is null;
-
+  ('Foundations of Computer Science (4th Edition)','Sardor',5,'An essential textbook for anyone who is starting computer science. It explains data representation, computer hardware, operating systems, networks and algorithms in clear, simple English. Every chapter has diagrams, key terms and practice questions, which makes it practical for self-study. Some chapters are quite dense, but they are well organised. I would recommend it to every student who wants to work in IT.','{thoughtful,practical}','{}',null)
+),
+upd as (
+  update reviews set rating = s.r, body = s.body, adjectives = s.a::text[], character_adjectives = s.ca::text[], film_opinion = s.fo
+  from books b, s
+  where reviews.book_id = b.id and b.title = s.title and reviews.reviewer_name = s.n and reviews.user_id is null
+  returning reviews.id
+)
 insert into reviews (book_id, reviewer_name, rating, body, adjectives, character_adjectives, film_opinion)
-select b.id, s.n, s.r, s.body, s.a, s.ca, s.fo from books b join seed_reviews s on s.title = b.title
+select b.id, s.n, s.r, s.body, s.a::text[], s.ca::text[], s.fo from books b join s on s.title = b.title
 where not exists (select 1 from reviews x where x.book_id = b.id and x.reviewer_name = s.n and x.user_id is null);
-
-drop table seed_reviews;
