@@ -21,6 +21,12 @@ nav a:hover{color:var(--ink)}
 .btn:hover{background:var(--teald)}.btn.alt{background:var(--tint);color:var(--tealt)}.btn.alt:hover{background:var(--line)}
 .pill{display:inline-block;background:var(--tint);color:var(--tealt);border-radius:99px;padding:2px 10px;font-size:13px;margin:0 6px 6px 0}
 .demo{max-width:960px;margin:0 auto;padding:0 20px}
+.pill.c{background:#fdf0d5;color:#8a5a00}
+.note{background:var(--tint);border-radius:12px;padding:12px 16px;margin:18px 0}
+.prose li{margin:6px 0}.chars{padding-left:20px}.chars li{margin:4px 0}
+.starters .chip{font-size:13px}.why{margin-top:6px;color:var(--tealt)}
+blockquote{font:600 20px/1.4 Fraunces,serif;margin:0 0 12px;padding:4px 0 4px 16px;border-left:4px solid var(--teal)}
+dl.terms dt{font-weight:800;margin-top:12px}dl.terms dd{margin:2px 0 0}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 h1{font:600 40px/1.15 Fraunces,serif;margin:28px 0 8px}h2{font:600 24px Fraunces,serif;margin:36px 0 12px}
 .mute{color:var(--mute)}.sm{font-size:14px}
@@ -52,17 +58,30 @@ footer{padding-top:50px;padding-bottom:40px;text-align:center;color:var(--mute);
 @media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-3px)}}
 </style></head><body>
 <header><a class="logo" href="#/">Pagewise</a>
-<nav><a href="#/">All books</a><a href="#/compare">Compare</a><a href="#/for-you">For you</a><a href="#/me">My list</a></nav>
+<nav><a href="#/">All books</a><a href="#/compare">Compare</a><a href="#/for-you">For you</a><a href="#/me">My list</a><a href="#/about">About</a></nav>
 <button class="btn alt" id="th" aria-label="Switch light or dark mode">◐</button><a class="btn alt" id="acct" href="#/login">Log in</a><a class="btn" href="#/suggest">Suggest a book</a></header>
 <main id="app"></main>
-<footer>Pagewise · a class project about books we love</footer>
+<footer>Pagewise · a Grade 10 English project about books we love · Made by <span id="team"></span> · <a href="#/about">About this project</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
 // typeof checks: a missing config.js or a blocked CDN must not crash the whole page
 const sb = typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL && typeof SUPABASE_PUBLISHABLE_KEY !== 'undefined' && SUPABASE_PUBLISHABLE_KEY && typeof supabase !== 'undefined'
   ? supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
-const ADJ = ['gripping','inspiring','funny','slow','emotional','thoughtful','fast-paced','practical'];
+// ✏️ Put your group's names here: they appear in the footer and on the About page.
+const TEAM = ['Student 1', 'Student 2', 'Student 3'];
+
+const ADJ = ['gripping','inspiring','funny','slow','emotional','thoughtful','fast-paced','practical'];   // describing books
+const CHAR_ADJ = ['brave','clever','loyal','kind','proud','selfish','ambitious','mysterious'];          // describing characters
+// Comparative and superlative forms. Short adjectives add -er / -est; long ones use more / the most.
+const IRREG = {funny:['funnier','the funniest'], slow:['slower','the slowest'], kind:['kinder','the kindest'], brave:['braver','the bravest'], clever:['cleverer','the cleverest'], proud:['prouder','the proudest']};
+const comp = a => IRREG[a]?.[0] || 'more ' + a, sup = a => IRREG[a]?.[1] || 'the most ' + a;
+const FILM = {book:'The book is better than the film', film:'The film is better than the book', equal:'The book and the film are equally good'};
+// Starters for writing a review. Students replace ___ with their own words.
+const STARTERS = ['This book is about ___.','The main character is ___ because ___.','My favourite part is ___ because ___.','It is more ___ than ___.','I would recommend it to ___ because ___.','If you like ___, you will love this book.'];
+// Adjectives the review helper recognises in a review text
+const KNOWN_ADJ = new Set([...ADJ,...CHAR_ADJ,'interesting','boring','exciting','amazing','beautiful','clear','easy','difficult','hard','long','short','sad','happy','romantic','scary','useful','wise','cruel','realistic','surprising','calm','witty','dark','magical','original','predictable','powerful','confusing','memorable','cosy','serious','simple','fascinating','charming','dull','moving','brilliant','strange','unusual','great','good','bad','excellent','terrible','nervous','greedy','honest','lazy','smart','creative','famous','popular','important','helpful','enjoyable','entertaining','unforgettable','fantastic','wonderful','awful','slow-paced','old-fashioned','modern','scientific','dense','fun']);
+const andList = a => a.length < 2 ? a.join('') : a.slice(0,-1).join(', ') + ' and ' + a[a.length-1];
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -75,29 +94,50 @@ const DEMO = [
  ['Dune','Frank Herbert',1965,'#e3b27a',['Sci-fi'],"A young nobleman's family takes control of a desert planet, the only source of the most valuable substance in the universe.",'https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg',null],
  ['Pride and Prejudice','Jane Austen',1813,'#e8c1d4',['Classic'],'Elizabeth Bennet learns that first impressions can be wrong, in a witty story about love, money and manners.','https://covers.openlibrary.org/b/isbn/9780141439518-L.jpg','https://www.gutenberg.org/ebooks/1342.html.images'],
  ['Foundations of Computer Science (4th Edition)','Behrouz Forouzan',2018,'#c5d9e8',['Computer Science','Textbooks'],'Comprehensive introduction to computer science fundamentals, data representation, hardware, operating systems, networks, and algorithms.','https://covers.openlibrary.org/b/isbn/9781473751040-L.jpg','https://drive.google.com/file/d/1qx--17mQzYWXPvlKZyYd-ByV7AT7Y9Kk/view?usp=drivesdk'],
- ['Tarbiya (10-sinf darsligi)','N. Ismatova, Z. Zamonov et al.',2021,'#f3e5ab',['Textbooks'],"Baxt va muvaffaqiyat sirlari — 10-sinf o'quvchilari uchun umumiy o'rta ta'lim maktablari darsligi.",'https://drive.google.com/thumbnail?id=11hE06cRvylbrSXucLKzbh-I5AKaIRfKX&sz=w600','https://drive.google.com/file/d/11hE06cRvylbrSXucLKzbh-I5AKaIRfKX/view?usp=drivesdk'],
- ['Adabiyot (9-sinf darsligi, 2025)','Respublika ta’lim markazi',2025,'#d8e2dc',['Textbooks'],"Umumiy o'rta ta'lim maktablarining 9-sinfi uchun Adabiyot fanidan 2025-yilgi darslik.",'https://drive.google.com/thumbnail?id=1ca-EvPWzLGRKkd6w78d4gpjJV-RBe_R_&sz=w600','https://drive.google.com/file/d/1ca-EvPWzLGRKkd6w78d4gpjJV-RBe_R_/view?usp=drivesdk'],
- ['Adabiyot (9-sinf darsligi, 2019)','Q. Yo’ldoshev, V. Qodirov, J. Yo’ldoshbekov',2019,'#e2ece9',['Textbooks'],"Umumiy o'rta ta'lim maktablarining 9-sinfi uchun Adabiyot fanidan 4-nashr darslik.",'https://drive.google.com/thumbnail?id=1h8t1ktLF_Xk_vC1lcg99NOW7vQcmJNuY&sz=w600','https://drive.google.com/file/d/1h8t1ktLF_Xk_vC1lcg99NOW7vQcmJNuY/view?usp=drivesdk'],
- ['Adabiyot (8-sinf darsligi)','Respublika ta’lim markazi',2022,'#dfe7fd',['Textbooks'],"Umumiy o'rta ta'lim maktablarining 8-sinfi uchun Adabiyot darsligi.",'https://drive.google.com/thumbnail?id=1KsvinRSoSdfAeMWs60wraeGCowlyR1wp&sz=w600','https://drive.google.com/file/d/1KsvinRSoSdfAeMWs60wraeGCowlyR1wp/view?usp=drivesdk'],
- ['Jahon tarixi (8-sinf darsligi)','Maktabgacha va maktab ta’limi vazirligi',2024,'#fde4cf',['Textbooks'],"XIII–XV asrlar jahon tarixi — 8-sinf uchun yangi nashr darslik.",'https://drive.google.com/thumbnail?id=1Elb95vbEWcmhaaRNb0q0MN11jXjP1LLp&sz=w600','https://drive.google.com/file/d/1Elb95vbEWcmhaaRNb0q0MN11jXjP1LLp/view?usp=drivesdk'],
- ['Tabiiy fanlar (5-sinf, Qoraqalpoq tilida)','Respublika ta’lim markazi',2024,'#cdeac0',['Textbooks'],"5-sinf o'quvchilari uchun Qoraqalpoq tilidagi tabiiy fanlar darsligi.",'https://drive.google.com/thumbnail?id=1a0RGeK1O5BsmIL95VchKYtROiUvwV_5Q&sz=w600','https://drive.google.com/file/d/1a0RGeK1O5BsmIL95VchKYtROiUvwV_5Q/view?usp=drivesdk'],
- ['Русский язык как иностранный (10 класс)','М. Н. Коношонок и др.',2022,'#ffd6a5',['Textbooks'],'Учебник для 10 класса школ среднего общего образования с узбекским и другими языками обучения (уровень В1+).','https://drive.google.com/thumbnail?id=1_r9zLB8EP5DmqlbCkXPNxUQ-CdTWD6wy&sz=w600','https://drive.google.com/file/d/1_r9zLB8EP5DmqlbCkXPNxUQ-CdTWD6wy/view?usp=drivesdk'],
- ['Русский язык как иностранный (9 класс, 2022)','О. Я. Веч, М. Ю. Иванцова, Н. Т. Юлдашева',2022,'#fdffb6',['Textbooks'],'Учебник для 9 класса школ среднего общего образования с узбекским и другими языками обучения (уровень В1.3).','https://drive.google.com/thumbnail?id=1UoGk4eTBCXWOBLwx4Ht8hRXWb3bhYHVA&sz=w600','https://drive.google.com/file/d/1UoGk4eTBCXWOBLwx4Ht8hRXWb3bhYHVA/view?usp=drivesdk'],
- ['Русский язык (9 класс, 2019)','Р. М. Усманова, К. Н. Кадиров',2019,'#caffbf',['Textbooks'],'Учебник для 9 класса школ общего среднего образования с узбекским и другими языками обучения.','https://drive.google.com/thumbnail?id=1SxCwJ5hzAnmRz9Kj1fU0bHIcyFD95394&sz=w600','https://drive.google.com/file/d/1SxCwJ5hzAnmRz9Kj1fU0bHIcyFD95394/view?usp=drivesdk'],
- ['Русский язык как иностранный (8 класс)','О. Я. Веч, Е. В. Ардатова, Н. Т. Юлдашева',2022,'#9bf6ff',['Textbooks'],'Учебник для 8 класса школ среднего общего образования с узбекским и другими языками обучения (уровень В1.2).','https://drive.google.com/thumbnail?id=1Hv-2Z3pJUoprn3fqA5v2CPfVW8irIDYU&sz=w600','https://drive.google.com/file/d/1Hv-2Z3pJUoprn3fqA5v2CPfVW8irIDYU/view?usp=drivesdk'],
- ['Русский язык как иностранный (3 класс)','З. Х. Абдураимова и др.',2022,'#bdb2ff',['Textbooks'],'Учебник для 3 класса школ среднего общего образования с узбекским и другими языками обучения (уровень А1.2).','https://drive.google.com/thumbnail?id=1ssvJNt2YGm_3VbbKJV5y-4xW17Y0bsRv&sz=w600','https://drive.google.com/file/d/1ssvJNt2YGm_3VbbKJV5y-4xW17Y0bsRv/view?usp=drivesdk']
+ ['Tarbiya (10-sinf darsligi)','N. Ismatova, Z. Zamonov et al.',2021,'#f3e5ab',['Textbooks'],'The secrets of happiness and success: an Upbringing (Tarbiya) textbook for 10th-grade students in Uzbek secondary schools.','https://drive.google.com/thumbnail?id=11hE06cRvylbrSXucLKzbh-I5AKaIRfKX&sz=w600','https://drive.google.com/file/d/11hE06cRvylbrSXucLKzbh-I5AKaIRfKX/view?usp=drivesdk'],
+ ['Adabiyot (9-sinf darsligi, 2025)','Respublika ta’lim markazi',2025,'#d8e2dc',['Textbooks'],'The 2025 Literature textbook for 9th-grade students in Uzbek secondary schools.','https://drive.google.com/thumbnail?id=1ca-EvPWzLGRKkd6w78d4gpjJV-RBe_R_&sz=w600','https://drive.google.com/file/d/1ca-EvPWzLGRKkd6w78d4gpjJV-RBe_R_/view?usp=drivesdk'],
+ ['Adabiyot (9-sinf darsligi, 2019)','Q. Yo’ldoshev, V. Qodirov, J. Yo’ldoshbekov',2019,'#e2ece9',['Textbooks'],'The 4th edition of the Literature textbook for 9th-grade students in Uzbek secondary schools.','https://drive.google.com/thumbnail?id=1h8t1ktLF_Xk_vC1lcg99NOW7vQcmJNuY&sz=w600','https://drive.google.com/file/d/1h8t1ktLF_Xk_vC1lcg99NOW7vQcmJNuY/view?usp=drivesdk'],
+ ['Adabiyot (8-sinf darsligi)','Respublika ta’lim markazi',2022,'#dfe7fd',['Textbooks'],'A Literature textbook for 8th-grade students in Uzbek secondary schools.','https://drive.google.com/thumbnail?id=1KsvinRSoSdfAeMWs60wraeGCowlyR1wp&sz=w600','https://drive.google.com/file/d/1KsvinRSoSdfAeMWs60wraeGCowlyR1wp/view?usp=drivesdk'],
+ ['Jahon tarixi (8-sinf darsligi)','Maktabgacha va maktab ta’limi vazirligi',2024,'#fde4cf',['Textbooks'],'World history from the 13th to the 15th century: a new textbook for 8th-grade students.','https://drive.google.com/thumbnail?id=1Elb95vbEWcmhaaRNb0q0MN11jXjP1LLp&sz=w600','https://drive.google.com/file/d/1Elb95vbEWcmhaaRNb0q0MN11jXjP1LLp/view?usp=drivesdk'],
+ ['Tabiiy fanlar (5-sinf, Qoraqalpoq tilida)','Respublika ta’lim markazi',2024,'#cdeac0',['Textbooks'],'A natural sciences textbook in the Karakalpak language for 5th-grade students.','https://drive.google.com/thumbnail?id=1a0RGeK1O5BsmIL95VchKYtROiUvwV_5Q&sz=w600','https://drive.google.com/file/d/1a0RGeK1O5BsmIL95VchKYtROiUvwV_5Q/view?usp=drivesdk'],
+ ['Русский язык как иностранный (10 класс)','М. Н. Коношонок и др.',2022,'#ffd6a5',['Textbooks'],'Russian as a foreign language: a textbook for 10th-grade students in schools that teach in Uzbek and other languages (level B1+).','https://drive.google.com/thumbnail?id=1_r9zLB8EP5DmqlbCkXPNxUQ-CdTWD6wy&sz=w600','https://drive.google.com/file/d/1_r9zLB8EP5DmqlbCkXPNxUQ-CdTWD6wy/view?usp=drivesdk'],
+ ['Русский язык как иностранный (9 класс, 2022)','О. Я. Веч, М. Ю. Иванцова, Н. Т. Юлдашева',2022,'#fdffb6',['Textbooks'],'Russian as a foreign language: a textbook for 9th-grade students in schools that teach in Uzbek and other languages (level B1.3).','https://drive.google.com/thumbnail?id=1UoGk4eTBCXWOBLwx4Ht8hRXWb3bhYHVA&sz=w600','https://drive.google.com/file/d/1UoGk4eTBCXWOBLwx4Ht8hRXWb3bhYHVA/view?usp=drivesdk'],
+ ['Русский язык (9 класс, 2019)','Р. М. Усманова, К. Н. Кадиров',2019,'#caffbf',['Textbooks'],'A Russian language textbook for 9th-grade students in schools that teach in Uzbek and other languages.','https://drive.google.com/thumbnail?id=1SxCwJ5hzAnmRz9Kj1fU0bHIcyFD95394&sz=w600','https://drive.google.com/file/d/1SxCwJ5hzAnmRz9Kj1fU0bHIcyFD95394/view?usp=drivesdk'],
+ ['Русский язык как иностранный (8 класс)','О. Я. Веч, Е. В. Ардатова, Н. Т. Юлдашева',2022,'#9bf6ff',['Textbooks'],'Russian as a foreign language: a textbook for 8th-grade students in schools that teach in Uzbek and other languages (level B1.2).','https://drive.google.com/thumbnail?id=1Hv-2Z3pJUoprn3fqA5v2CPfVW8irIDYU&sz=w600','https://drive.google.com/file/d/1Hv-2Z3pJUoprn3fqA5v2CPfVW8irIDYU/view?usp=drivesdk'],
+ ['Русский язык как иностранный (3 класс)','З. Х. Абдураимова и др.',2022,'#bdb2ff',['Textbooks'],'Russian as a foreign language: a textbook for 3rd-grade students in schools that teach in Uzbek and other languages (level A1.2).','https://drive.google.com/thumbnail?id=1ssvJNt2YGm_3VbbKJV5y-4xW17Y0bsRv&sz=w600','https://drive.google.com/file/d/1ssvJNt2YGm_3VbbKJV5y-4xW17Y0bsRv/view?usp=drivesdk']
 ];
+// main characters and film adaptations (the database keeps these in books.characters and books.film)
+const DEMO_EXTRA = {
+ 'The Hobbit': {film:'The Hobbit film trilogy (2012–2014)', characters:[
+   ['Bilbo Baggins','a quiet hobbit who loves his comfortable home'],['Gandalf','a wise wizard who starts the adventure'],
+   ['Thorin Oakenshield','the proud leader of the dwarves'],['Smaug','a greedy dragon who guards the treasure']]},
+ 'Dune': {film:'Dune: Part One (2021) and Dune: Part Two (2024)', characters:[
+   ['Paul Atreides','a young nobleman with unusual powers'],['Lady Jessica',"Paul's mother, a strong and careful teacher"],
+   ['Baron Harkonnen',"the cruel enemy of Paul's family"],['Chani','a Fremen girl who lives in the desert']]},
+ 'Pride and Prejudice': {film:'Pride & Prejudice (2005)', characters:[
+   ['Elizabeth Bennet','a clever young woman who speaks her mind'],['Mr Darcy','a rich man who seems proud at first'],
+   ['Jane Bennet',"Elizabeth's kind and gentle older sister"],['Mr Wickham','a charming officer who hides the truth']]}
+};
+// [book title, name, rating, review, book adjectives, character adjectives, book vs film]
 const DEMO_REV = [
- [0,'Mia',5,'I liked this book a lot. It is calm and inspiring, and I want to try its ideas.',['inspiring','thoughtful']],
- [1,'Omar',5,'Surprising and full of facts. I now go to bed earlier!',['thoughtful','practical']],
- [2,'Lena',5,'Clear, practical and easy to read. Better than most self-help books.',['practical','inspiring']],
- [3,'Sam',4,'A fun and cosy adventure, but the middle is a little slow.',['funny','slow']],
- [4,'Aida',4,'A huge and gripping world. It is longer and more serious than I expected.',['gripping','thoughtful']],
- [5,'Nina',5,'Witty and romantic. The dialogue is sharper than in modern novels.',['funny','emotional']],
- [6,'Sardor',5,'Essential CS textbook covering architecture, networking, and data representation clearly.',['thoughtful','practical']]
+ ['Ikigai','Mia',5,'Ikigai is about finding your reason to get up every morning. The authors visited Okinawa in Japan, where many people live past 100, and they describe their simple daily habits. I found the book calm and inspiring, and the short chapters make it easy to read. I would recommend it to anyone who feels stressed or lost. If you like books about happiness, you will love this one.',['inspiring','thoughtful','practical'],[],null],
+ ['Ikigai','Timur',4,'A short and thoughtful book about living a long and happy life. Some ideas, like eating until you are 80% full, are very practical. However, a few chapters repeat the same message, so the middle felt a little slow. Overall, it is a good choice for a quiet weekend.',['thoughtful','slow'],[],null],
+ ['Why We Sleep','Omar',5,'Matthew Walker explains why sleep is one of the most important things for our health. The book is full of surprising facts: for example, people who sleep less than six hours a night get ill more often. It is more scientific than most self-help books, but the language is still clear. After reading it, I go to bed earlier. I would recommend it to every student before exams!',['thoughtful','practical'],[],null],
+ ['Why We Sleep','Dilnoza',4,'A fascinating but long book. The first half about dreams and memory is gripping, but the chapters about medicine are slower and more difficult. Still, it changed my habits, so I think it is worth reading.',['gripping','slow'],[],null],
+ ['Atomic Habits','Lena',5,'Atomic Habits shows that small changes, repeated every day, lead to big results. James Clear gives clear and practical steps, such as making good habits easy and bad habits difficult. It is better organised than most self-help books, and every chapter ends with a short summary. Because of this book, I now read ten pages every day. If you want to change your routine, you should definitely read it.',['practical','inspiring'],[],null],
+ ['Atomic Habits','Bekzod',5,'Fast-paced and easy to understand. The examples from sport and business are interesting and memorable. I think it is the most useful book I have read this year.',['practical','fast-paced'],[],null],
+ ['The Hobbit','Sam',4,'The Hobbit is a fun and cosy adventure about Bilbo, a quiet hobbit who leaves his comfortable home to help a group of dwarves. At the start Bilbo is nervous, but he slowly becomes brave and clever. The riddle game with Gollum is my favourite part. However, the middle of the journey is a little slow. I would recommend it to younger readers and to anyone who likes fantasy.',['funny','slow'],['brave','clever'],'book'],
+ ['The Hobbit','Aziza',5,'A magical and gripping story. Tolkien describes the world so well that I could imagine every forest and mountain. Thorin is proud and sometimes selfish, which makes him an interesting character. The book is shorter and funnier than the films, and I enjoyed it more.',['gripping','funny'],['proud','selfish'],'book'],
+ ['The Hobbit','Jamshid',4,'I watched the films first. The films have more action, but the book has more humour and heart. Gandalf is wise and mysterious, and Bilbo is kinder than I expected. If you have only seen the films, you should give the book a try.',['funny','emotional'],['mysterious','kind'],'equal'],
+ ['Dune','Aida',4,'Dune is a huge and gripping story about Paul Atreides, a young nobleman whose family takes control of the desert planet Arrakis. The world is amazing: giant sandworms, political plots and a precious spice. Paul is clever and ambitious, but he also has doubts, which makes him realistic. The book is longer and more serious than I expected, so it is not for everyone.',['gripping','thoughtful'],['clever','ambitious'],'equal'],
+ ['Dune','Rustam',5,'One of the greatest science-fiction novels ever written. The new films look incredible, but the book explains what the characters think and feel much better. Baron Harkonnen is a truly cruel and selfish villain, and Chani is brave and loyal.',['gripping','emotional'],['selfish','loyal'],'book'],
+ ['Pride and Prejudice','Nina',5,'Pride and Prejudice is a witty story about Elizabeth Bennet and the proud Mr Darcy. At first they dislike each other, but slowly they learn that first impressions can be wrong. Elizabeth is clever and brave, and she is not afraid to say what she thinks. The dialogue is sharper than in many modern novels. If you enjoy romantic stories, you should read this classic.',['funny','emotional'],['clever','proud'],'book'],
+ ['Pride and Prejudice','Kamila',4,'The language is old-fashioned, so the first chapters were slow for me. Once I got used to it, though, I could not stop reading. Jane is the kindest character in the book. The 2005 film is beautiful, and I think it is easier to understand than the book.',['emotional','slow'],['kind','proud'],'film'],
+ ['Foundations of Computer Science (4th Edition)','Sardor',5,'An essential textbook for anyone who is starting computer science. It explains data representation, computer hardware, operating systems, networks and algorithms in clear, simple English. Every chapter has diagrams, key terms and practice questions, which makes it practical for self-study. Some chapters are quite dense, but they are well organised. I would recommend it to every student who wants to work in IT.',['thoughtful','practical'],[],null]
 ];
-let demoBooks = DEMO.map((d,i)=>({id:i+1,title:d[0],author:d[1],year:d[2],color:d[3],genres:d[4],description:d[5],cover_url:d[6],pdf_url:d[7],reviews:[]}));
-DEMO_REV.forEach(r=>demoBooks[r[0]].reviews.push({reviewer_name:r[1],rating:r[2],body:r[3],adjectives:r[4]}));
+let demoBooks = DEMO.map((d,i)=>({id:i+1,title:d[0],author:d[1],year:d[2],color:d[3],genres:d[4],description:d[5],cover_url:d[6],pdf_url:d[7],
+  film:DEMO_EXTRA[d[0]]?.film||null, characters:(DEMO_EXTRA[d[0]]?.characters||[]).map(([name,about])=>({name,about})), reviews:[]}));
+DEMO_REV.forEach(r=>demoBooks.find(b=>b.title===r[0]).reviews.push({reviewer_name:r[1],rating:r[2],body:r[3],adjectives:r[4],character_adjectives:r[5],film_opinion:r[6]}));
 
 // ---- data layer ----
 let books = [];
@@ -108,12 +148,14 @@ const store = (k,v) => { try{ if(v===undefined) return JSON.parse(localStorage.g
 const demoSaved = () => store('pw_demo_reviews'), savedIds = () => store('pw_saved');
 const saveDemo = r => store('pw_demo_reviews',[...demoSaved(),r]);
 const toggleSave = id => store('pw_saved', savedIds().includes(id) ? savedIds().filter(x=>x!=id) : [...savedIds(),id]);
-const hint = e => /permission|policy|row-level|violates/i.test(e.message||'') ? 'Fix: open Supabase → SQL Editor and run supabase/upgrade.sql, then try again.' : '';
+const hint = e => /permission|policy|row-level|violates/i.test(e.message||'') ? 'Fix: open Supabase → SQL Editor and run supabase/upgrade.sql, then try again.'
+  : /column|schema cache/i.test(e.message||'') ? 'Fix: open Supabase → SQL Editor and run supabase/upgrade2.sql, then try again.' : '';
 async function load(){
   if(!sb){ demoBooks.forEach(b=>b.seed=b.seed||b.reviews.slice()); const sv=demoSaved(); books = demoBooks.map(b=>({...b,reviews:[...b.seed,...sv.filter(r=>r.book_id==b.id)]})); return; }
   const {data,error} = await sb.from('books').select('*, book_genres(genres(name)), reviews(*)').order('title').order('created_at',{referencedTable:'reviews',ascending:false});
   if(error) throw error;
-  books = data.map(b=>({...b, genres:(b.book_genres||[]).map(x=>x.genres?.name).filter(Boolean), reviews:b.reviews||[]}));
+  books = data.map(b=>({...b, genres:(b.book_genres||[]).map(x=>x.genres?.name).filter(Boolean), reviews:b.reviews||[],
+    characters:Array.isArray(b.characters)?b.characters:[], film:b.film||null}));
 }
 async function addRow(table,row,demoFn){
   if(!sb){ demoFn(); return; }
@@ -122,7 +164,10 @@ async function addRow(table,row,demoFn){
 const avg = r => r.length ? r.reduce((s,x)=>s+x.rating,0)/r.length : 0;
 const pct = r => r.length ? Math.round(avg(r)/5*100)+'%' : 'No ratings';
 const allGenres = () => [...new Set(books.flatMap(b=>b.genres))].sort();
-const topAdj = r => { const c={}; r.forEach(x=>(x.adjectives||[]).forEach(a=>c[a]=(c[a]||0)+1)); return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]); };
+const tally = (r,key='adjectives') => { const c={}; r.forEach(x=>(x[key]||[]).forEach(a=>c[a]=(c[a]||0)+1)); return c; };
+const topAdj = (r,key='adjectives',n=3) => Object.entries(tally(r,key)).sort((a,b)=>b[1]-a[1]).slice(0,n).map(e=>e[0]);
+// the reviews written by the person using the site (their account, or this browser in demo mode)
+const myReviews = () => sb ? (user ? books.flatMap(b=>b.reviews.filter(r=>r.user_id===user.id)) : []) : demoSaved();
 
 // Automatic fallback to styled color cover if an external cover URL fails to load
 window.coverFallback = (img, title, color) => {
@@ -186,60 +231,181 @@ function list(){
   r.sort((a,b)=> f.s==='title' ? a.title.localeCompare(b.title) : f.s==='new' ? (b.year||0)-(a.year||0) : avg(b.reviews)-avg(a.reviews));
   $('#list').innerHTML = r.map(card).join('') || '<p class="mute">No books match. Try another word or genre, or <a href="#/suggest">suggest this book</a>.</p>';
 }
+// ---- book page helpers ----
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const gname = (g, keepCase) => { const s = /books?$/i.test(g) ? g : g + ' books'; return keepCase ? s : s.toLowerCase(); };
+const ppl = n => n==1 ? '1 reader thinks' : n + ' readers think'; // singular / plural agreement
+function filmSummary(b){
+  const c = {book:0, film:0, equal:0}; b.reviews.forEach(r=>{ if(r.film_opinion in c) c[r.film_opinion]++; });
+  if(!c.book && !c.film && !c.equal) return '<p class="mute">Nobody has compared the book and the film yet. Have you seen it? Tell us in your review!</p>';
+  const s = [];
+  if(c.book) s.push(`${ppl(c.book)} the book is <b>better than</b> the film.`);
+  if(c.film) s.push(`${ppl(c.film)} the film is <b>better than</b> the book.`);
+  if(c.equal) s.push(`${ppl(c.equal)} the book is <b>as good as</b> the film.`);
+  const v = c.book>c.film ? 'More readers prefer the book than the film.' : c.film>c.book ? 'More readers prefer the film than the book.' : 'Readers cannot agree which one is better!';
+  return `<p>${s.join(' ')} <b>${v}</b></p>`;
+}
+function shareBar(b){
+  const url = location.origin + location.pathname + '#/book/' + b.id, u = encodeURIComponent(url),
+        t = encodeURIComponent(`${b.title} by ${b.author}: ${pct(b.reviews)} on Pagewise`);
+  return `<div class="actions"><span class="sm mute" style="align-self:center">Share this book:</span>
+    <a class="btn alt" href="https://t.me/share/url?url=${u}&text=${t}" target="_blank" rel="noopener">Telegram</a>
+    <a class="btn alt" href="https://twitter.com/intent/tweet?url=${u}&text=${t}" target="_blank" rel="noopener">X (Twitter)</a>
+    <button type="button" class="btn alt" id="cp" data-url="${esc(url)}">Copy link</button></div>`;
+}
+// Checks a review while it is being written: length, adjectives, comparisons and if-sentences
+function reviewCheck(text){
+  const words = text.match(/[A-Za-z'’-]+/g) || [];
+  const adjs = [...new Set(words.map(w=>w.toLowerCase()).filter(w=>KNOWN_ADJ.has(w)))];
+  const cmps = (text.match(/\b(?:more|less)\s+[a-z-]+\s+than\b|\b[a-z]+er\s+than\b|\bas\s+[a-z-]+\s+as\b/gi) || []).filter(m=>!/^(rather|other)\b/i.test(m));
+  const ifs = (text.match(/\bif\b/gi) || []).length;
+  return {n:words.length, adjs, cmps, ifs};
+}
+const stars = n => '★'.repeat(n) + '☆'.repeat(5-n);
+const revHtml = r => `<div class="rev"><b>${esc(r.reviewer_name)}</b> <span class="pct">${stars(r.rating)}</span><p style="margin:4px 0">${esc(r.body)}</p>
+  ${(r.adjectives||[]).map(a=>`<span class="pill">${esc(a)}</span>`).join('')}
+  ${(r.character_adjectives||[]).length ? `<span class="sm mute">Characters:</span> ${r.character_adjectives.map(a=>`<span class="pill c">${esc(a)}</span>`).join('')}` : ''}
+  ${FILM[r.film_opinion] ? `<div class="sm mute">🎬 ${FILM[r.film_opinion]}</div>` : ''}</div>`;
+const chipBoxes = (name, words) => `<div class="chips">${words.map(a=>`<label class="chip"><input type="checkbox" name="${name}" value="${a}">${a}</label>`).join('')}</div>`;
+
 function detail(id){
   const b = books.find(x=>x.id==id); if(!b){ app.innerHTML='<p>Book not found. <a href="#/">Go back to all books</a></p>'; return; }
   const more = books.filter(x=>x.id!==b.id && x.genres.some(g=>b.genres.includes(g))).slice(0,3);
   const rest = more.length ? more : books.filter(x=>x.id!==b.id).slice(0,3);
+  const chars = b.characters || [], charWords = topAdj(b.reviews,'character_adjectives',4);
   app.innerHTML = `<p><a href="#/" class="sm">← Go back to all books</a></p>
   <div class="detail"><div><h1 style="margin-top:8px">${esc(b.title)}</h1><div class="mute">${esc(b.author)}${b.year?' · '+b.year:''}</div>
   <p>${b.genres.map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</p>
-  <p><span class="stat">${pct(b.reviews)}</span> <span class="mute sm">${b.reviews.length} review${b.reviews.length==1?'':'s'}${topAdj(b.reviews).length?' · readers say: '+topAdj(b.reviews).join(', '):''}</span></p>
+  <p><span class="stat">${pct(b.reviews)}</span> <span class="mute sm">${b.reviews.length} review${b.reviews.length==1?'':'s'}${topAdj(b.reviews).length?' · readers say it is '+esc(andList(topAdj(b.reviews))):''}</span></p>
   ${b.pdf_url ? `<div class="actions"><a class="btn" href="#/read/${b.id}">Read book</a><a class="btn alt" href="${esc(pdfLinks(b.pdf_url).download)}" target="_blank" rel="noopener">Download</a></div>` : (isbn(b) ? `<div class="actions"><a class="btn alt" href="https://openlibrary.org/isbn/${isbn(b)}" target="_blank" rel="noopener">Borrow from Open Library ↗</a></div><p class="sm mute" style="margin-top:-6px">This book is under copyright, so there is no free PDF. Open Library lends it for free.</p>` : '')}
-  <p><button type="button" class="btn alt" id="sv"></button></p><p><b>Description:</b> ${esc(b.description)}</p>
-  <h2>Reviews</h2>${b.reviews.map(r=>`<div class="rev"><b>${esc(r.reviewer_name)}</b> <span class="pct">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span><p style="margin:4px 0">${esc(r.body)}</p>${(r.adjectives||[]).map(a=>`<span class="pill">${esc(a)}</span>`).join('')}</div>`).join('') || '<p class="mute">No reviews yet. Be the first!</p>'}
+  <p><button type="button" class="btn alt" id="sv"></button></p>${shareBar(b)}
+  <p><b>Description:</b> ${esc(b.description)}</p>
+  ${chars.length ? `<h2>Main characters</h2><ul class="chars">${chars.map(c=>`<li><b>${esc(c.name)}</b> – ${esc(c.about)}</li>`).join('')}</ul>
+    ${charWords.length ? `<p>Readers describe the characters as <b>${esc(andList(charWords))}</b>.</p>` : ''}` : ''}
+  ${b.film ? `<h2>Book vs. film</h2><p class="mute sm">Film adaptation: ${esc(b.film)}</p>${filmSummary(b)}` : ''}
+  <h2>Reviews</h2>${b.reviews.map(revHtml).join('') || '<p class="mute">No reviews yet. Be the first!</p>'}
   <h2>Write a review</h2><form id="rf">${user?`<p class="sm mute">Posting as <b>${esc(uname(user))}</b></p>`:`<input name="n" placeholder="Your name" required maxlength="40" aria-label="Your name">`}
   <fieldset class="stars-f"><legend class="sm">Your rating (click a star)</legend><div class="stars">${[5,4,3,2,1].map(n=>`<input type="radio" name="r" id="s${n}" value="${n}" required><label for="s${n}" title="${n} out of 5">★</label>`).join('')}</div></fieldset>
-  <textarea name="t" rows="3" required maxlength="1000" placeholder="What did you think? Use adjectives!" aria-label="Your review"></textarea>
-  <div class="chips">${ADJ.map(a=>`<label class="chip"><input type="checkbox" name="a" value="${a}">${a}</label>`).join('')}</div>
+  <textarea name="t" rows="5" required maxlength="1000" placeholder="What did you think? Say what the book is about, what you liked or didn't like, and who should read it. Use adjectives!" aria-label="Your review"></textarea>
+  <p class="sm mute" id="wc" aria-live="polite" style="margin:-4px 0 0"></p>
+  <div class="sm">Stuck? Click a sentence starter, then replace ___ with your own words:</div>
+  <div class="chips starters">${STARTERS.map((s,i)=>`<button type="button" class="chip" data-st="${i}">${esc(s)}</button>`).join('')}</div>
+  <div class="sm">Which words describe this book?</div>${chipBoxes('a', ADJ)}
+  ${chars.length ? `<div class="sm">Which words describe the characters?</div>${chipBoxes('ca', CHAR_ADJ)}` : ''}
+  ${b.film ? `<label class="sm">Have you seen the film? <select name="fo"><option value="">I haven't seen it</option>${Object.entries(FILM).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>` : ''}
   <button class="btn">Post review</button><div id="msg"></div></form></div>
   <div class="cov">${cover(b)}</div></div>
   <h2>Read more</h2><div class="grid">${rest.map(card).join('')}</div>`;
   const sv = () => $('#sv').textContent = savedIds().includes(b.id) ? '♥ Saved' : '♡ Save for later'; sv();
   $('#sv').onclick = () => { toggleSave(b.id); sv(); };
+  $('#cp').onclick = e => navigator.clipboard.writeText(e.target.dataset.url).then(()=>e.target.textContent='Copied!', ()=>prompt('Copy this link:', e.target.dataset.url));
+  const ta = $('#rf [name=t]');
+  const fb = () => { const c = reviewCheck(ta.value);
+    $('#wc').innerHTML = `${c.n} word${c.n==1?'':'s'}${c.n<40?' (aim for 40 or more)':' ✓'} · Adjectives: ${c.adjs.length?'<b>'+esc(c.adjs.join(', '))+'</b>':'none yet'} · Comparisons: ${c.cmps.length?'<b>'+esc(c.cmps.join(', '))+'</b>':'none yet'} · If-sentences: ${c.ifs||'none yet'}`; };
+  ta.oninput = fb; fb();
+  document.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{
+    ta.value += (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + STARTERS[x.dataset.st] + ' ';
+    ta.focus(); const i = ta.value.indexOf('___'); if(i>=0) ta.setSelectionRange(i, i+3); fb(); });
   $('#rf').onsubmit = async e => { e.preventDefault(); const d = new FormData(e.target), btn = e.target.querySelector('button[class=btn]');
-    const row = {book_id:b.id, reviewer_name:user?uname(user):d.get('n').trim(), rating:+d.get('r'), body:d.get('t').trim(), adjectives:d.getAll('a'), ...(user?{user_id:user.id}:{})};
+    const ca = d.getAll('ca'), fo = d.get('fo');
+    const row = {book_id:b.id, reviewer_name:user?uname(user):d.get('n').trim(), rating:+d.get('r'), body:d.get('t').trim(), adjectives:d.getAll('a'),
+      ...(ca.length?{character_adjectives:ca}:{}), ...(fo?{film_opinion:fo}:{}), ...(user?{user_id:user.id}:{})};
     // whitespace-only text passes "required" but fails the database check
     if(!row.reviewer_name || !row.body){ $('#msg').innerHTML = '<div class="err">Please write your name and a few words about the book.</div>'; return; }
+    if(row.body.includes('___')){ $('#msg').innerHTML = '<div class="err">Replace every ___ with your own words before posting.</div>'; return; }
     btn.disabled = true; // stop double posts from fast double-clicks
     try{ await addRow('reviews',row,()=>saveDemo(row)); await load(); detail(id); }
     catch(err){ btn.disabled = false; $('#msg').innerHTML = `<div class="err">Could not save your rating: ${esc(err.message)}. ${hint(err)}</div>`; } };
 }
+
+// ---- compare: turns ratings and adjectives into comparative and superlative sentences ----
 let cmp = ['',''];
+function compareSentences(x, y){
+  if(x.k===y.k) return ['Pick two different items to compare them.'];
+  const X = esc(x.label), Y = esc(y.label), is = o => o.pl?'are':'is', has = o => o.pl?'have':'has', it = o => o.pl?'they are':'it is', s = [];
+  if(!x.r.length || !y.r.length){ const o = !x.r.length ? x : y; return [`${esc(o.label)} ${has(o)} no reviews yet, so we cannot compare them. Why not write the first one?`]; }
+  const ax = avg(x.r), ay = avg(y.r);
+  s.push(Math.abs(ax-ay) < 0.05 ? `${X} ${is(x)} rated <b>as highly as</b> ${Y} (${pct(x.r)}).`
+    : `${X} ${is(x)} rated <b>${ax>ay?'higher':'lower'} than</b> ${Y} (${pct(x.r)} vs ${pct(y.r)}).`);
+  s.push(x.r.length===y.r.length ? `${X} and ${Y} have <b>the same number of</b> reviews.`
+    : `${X} ${has(x)} <b>${x.r.length>y.r.length?'more':'fewer'}</b> reviews <b>than</b> ${Y}, so ${it(x)} <b>${x.r.length>y.r.length?'more':'less'} popular</b>.`);
+  // adjectives: compare how often readers choose each word (as a share of all reviews)
+  const tx = tally(x.r), ty = tally(y.r);
+  [...new Set([...Object.keys(tx), ...Object.keys(ty)])]
+    .map(a=>({a, d:(tx[a]||0)/x.r.length - (ty[a]||0)/y.r.length})).filter(o=>Math.abs(o.d)>0.01)
+    .sort((p,q)=>Math.abs(q.d)-Math.abs(p.d)).slice(0,2)
+    .forEach(o=>{ const [w,l] = o.d>0 ? [x,y] : [y,x]; s.push(`Readers find ${esc(w.label)} <b>${comp(o.a)} than</b> ${esc(l.label)}.`); });
+  const both = Object.keys(tx).filter(a=>ty[a]);
+  if(both.length) s.push(`<b>Both</b> are described as <b>${esc(andList(both.slice(0,2)))}</b>.`);
+  return s;
+}
+function superlatives(){
+  const rated = books.filter(b=>b.reviews.length);
+  if(!rated.length) return {b:['There are no reviews yet.'], c:[]};
+  const best = (arr, f) => arr.reduce((p,q)=>f(q)>f(p)?q:p);
+  const t = b => `<a href="#/book/${b.id}">“${esc(b.title)}”</a>`;
+  const top = best(rated, b=>avg(b.reviews)*100 + b.reviews.length), pop = best(rated, b=>b.reviews.length);
+  const out = [`<b>The highest-rated</b> book is ${t(top)} (${pct(top.reviews)}).`, `<b>The most popular</b> book is ${t(pop)}, with ${pop.reviews.length} reviews.`];
+  const gs = allGenres().map(g=>({g, r:books.filter(b=>b.genres.includes(g)).flatMap(b=>b.reviews)})).filter(o=>o.r.length);
+  if(gs.length){ const g = best(gs, o=>avg(o.r)*100 + o.r.length); out.push(`<b>The highest-rated</b> genre is ${esc(g.g)} (${pct(g.r)}).`); }
+  // for each adjective: the book whose readers chose it most often
+  const per = (words, key, f) => words.flatMap(a=>{ const w = best(rated, b=>(tally(b.reviews,key)[a]||0) + avg(b.reviews)/100); return tally(w.reviews,key)[a] ? [f(a,w)] : []; });
+  return {b: [...out, ...per(ADJ, 'adjectives', (a,w)=>`<b>${cap(sup(a))}</b> book is ${t(w)}.`)],
+          c: per(CHAR_ADJ, 'character_adjectives', (a,w)=>`The book with <b>${sup(a)}</b> characters is ${t(w)}.`)};
+}
 function compare(){
-  const items = [...books.map(b=>({k:'b'+b.id,n:b.title,r:b.reviews,c:1})), ...allGenres().map(g=>({k:'g'+g,n:g+' (genre)',r:books.filter(b=>b.genres.includes(g)).flatMap(b=>b.reviews),c:books.filter(b=>b.genres.includes(g)).length}))];
+  const gb = g => books.filter(b=>b.genres.includes(g));
+  const items = [...books.map(b=>({k:'b'+b.id, n:b.title, label:`“${b.title}”`, pl:false, r:b.reviews, c:1})),
+    ...allGenres().map(g=>({k:'g'+g, n:g+' (genre)', label:gname(g,true), pl:true, r:gb(g).flatMap(b=>b.reviews), c:gb(g).length}))];
   if(items.length < 2){ app.innerHTML = '<h1>Compare</h1><p class="mute">Add at least two books to compare them.</p>'; return; }
   // reset a choice that no longer exists (e.g. the book was deleted)
-  if(!items.some(x=>x.k===cmp[0])) cmp[0] = items[0].k;
-  if(!items.some(x=>x.k===cmp[1])) cmp[1] = (items[2]||items[1]).k;
+  // (default: the two books with the most reviews, so the first sentences are interesting)
+  const byReviews = items.filter(x=>x.k[0]==='b').sort((p,q)=>q.r.length-p.r.length);
+  if(!items.some(x=>x.k===cmp[0])) cmp[0] = (byReviews[0]||items[0]).k;
+  if(!items.some(x=>x.k===cmp[1]) || cmp[1]===cmp[0]) cmp[1] = (byReviews.find(x=>x.k!==cmp[0])||items.find(x=>x.k!==cmp[0])).k;
   const sel = i => `<select id="c${i}" aria-label="Item ${i+1}">${items.map(x=>`<option value="${esc(x.k)}" ${x.k===cmp[i]?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
-  const col = i => { const x = items.find(y=>y.k===cmp[i]); return `<div class="card">${sel(i)}<p class="stat">${pct(x.r)}</p><p class="sm">${x.r.length} reviews · ${x.c} book${x.c==1?'':'s'}<br>Common words: <b>${topAdj(x.r).join(', ')||'none yet'}</b></p></div>`; };
-  app.innerHTML = `<h1>Compare</h1><p class="mute">Pick two books or two genres. Which one is higher rated?</p><div class="row">${col(0)}${col(1)}</div>`;
+  const [x, y] = cmp.map(k=>items.find(o=>o.k===k));
+  const col = (i, o) => `<div class="card">${sel(i)}<p class="stat">${pct(o.r)}</p><p class="sm">${o.r.length} review${o.r.length==1?'':'s'} · ${o.c} book${o.c==1?'':'s'}<br>Common words: <b>${esc(topAdj(o.r).join(', '))||'none yet'}</b></p></div>`;
+  const best = superlatives();
+  app.innerHTML = `<h1>Compare</h1><p class="mute">Pick two books or two genres. We turn the numbers into sentences.</p><div class="row">${col(0,x)}${col(1,y)}</div>
+  <div class="card prose" style="margin-top:18px"><h2 style="margin-top:0">What the reviews say</h2><ul>${compareSentences(x,y).map(s=>`<li>${s}</li>`).join('')}</ul></div>
+  <h2>Superlatives: the best of Pagewise</h2><ul class="prose">${best.b.map(s=>`<li>${s}</li>`).join('')}</ul>
+  ${best.c.length ? `<h2>The most memorable characters</h2><ul class="prose">${best.c.map(s=>`<li>${s}</li>`).join('')}</ul>` : ''}
+  <div class="note sm"><b>Grammar note: comparing with adjectives.</b> Short adjectives add <i>-er</i> and <i>-est</i>: slow → slower → the slowest, funny → funnier → the funniest.
+  Long adjectives use <i>more</i> and <i>the most</i>: gripping → more gripping → the most gripping. To say that two things are equal, use <i>as … as</i>: as good as.</div>`;
   [0,1].forEach(i=>$('#c'+i).onchange=e=>{cmp[i]=e.target.value;compare();});
 }
-let pick = {g:new Set(), a:new Set()};
+
+// ---- for you: recommendation algorithm + conditional sentences ----
+let pick = (()=>{ try{ const p = JSON.parse(localStorage.getItem('pw_pick')||'{}'); return {g:new Set(p.g||[]), a:new Set(p.a||[])}; }catch{ return {g:new Set(), a:new Set()}; } })();
+const savePick = () => { try{ localStorage.setItem('pw_pick', JSON.stringify({g:[...pick.g], a:[...pick.a]})); }catch{} };
 function foryou(){
-  app.innerHTML = `<h1>Books for you</h1><p class="mute">Choose what you like. We rank books by matching genres, matching adjectives and rating.</p>
+  app.innerHTML = `<h1>Books for you</h1><p class="mute">Choose what you like, or let us use your list. Every book gets points: 3 for each matching genre, 2 for each matching word, plus its average rating. Books you have already reviewed are not shown.</p>
+  <p><button type="button" class="btn alt" id="fm">Use my saved and rated books</button> <button type="button" class="btn alt" id="fc">Clear</button> <span id="fmm" class="sm mute"></span></p>
   <h2 style="font-size:18px">Genres I like</h2><div class="chips">${allGenres().map(g=>`<label class="chip"><input type="checkbox" data-k="g" value="${esc(g)}" ${pick.g.has(g)?'checked':''}>${esc(g)}</label>`).join('')}</div>
   <h2 style="font-size:18px">Words I like in a book</h2><div class="chips">${ADJ.map(a=>`<label class="chip"><input type="checkbox" data-k="a" value="${a}" ${pick.a.has(a)?'checked':''}>${a}</label>`).join('')}</div>
-  <div id="rec" class="grid"></div>`;
-  document.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{ pick[c.dataset.k][c.checked?'add':'delete'](c.value); rec(); });
+  <div id="top"></div><div id="rec" class="grid"></div>`;
+  document.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{ pick[c.dataset.k][c.checked?'add':'delete'](c.value); savePick(); rec(); });
+  $('#fm').onclick = () => {
+    const liked = myReviews().filter(r=>r.rating>=4), likedBooks = liked.map(r=>books.find(b=>b.id==r.book_id)).filter(Boolean);
+    const saved = books.filter(b=>savedIds().includes(b.id));
+    if(!saved.length && !likedBooks.length){ $('#fmm').textContent = 'Save a book or give one 4 or 5 stars first.'; return; }
+    [...saved, ...likedBooks].forEach(b=>b.genres.forEach(g=>pick.g.add(g)));
+    liked.forEach(r=>(r.adjectives||[]).forEach(a=>pick.a.add(a)));
+    savePick(); foryou(); };
+  $('#fc').onclick = () => { pick = {g:new Set(), a:new Set()}; savePick(); foryou(); };
   rec();
 }
+const why = x => { const g = andList(x.gm.map(g=>esc(gname(g)))), a = andList(x.am);
+  return 'If you like ' + (g && a ? `${g} and want something ${a}` : g || `${a} books`) + `, you should read “${esc(x.b.title)}”.`; };
 function rec(){
-  if(!pick.g.size && !pick.a.size){ $('#rec').innerHTML = '<p class="mute">Pick at least one genre or word to see recommendations.</p>'; return; }
-  const out = books.map(b=>{ const adjs = b.reviews.flatMap(r=>r.adjectives||[]), gm = b.genres.filter(g=>pick.g.has(g)), am = [...pick.a].filter(a=>adjs.includes(a));
+  if(!pick.g.size && !pick.a.size){ $('#top').innerHTML = ''; $('#rec').innerHTML = '<p class="mute">Pick at least one genre or word to see recommendations.</p>'; return; }
+  const done = new Set(myReviews().map(r=>r.book_id));
+  const out = books.filter(b=>!done.has(b.id)).map(b=>{ const adjs = b.reviews.flatMap(r=>r.adjectives||[]), gm = b.genres.filter(g=>pick.g.has(g)), am = [...pick.a].filter(a=>adjs.includes(a));
     return {b, gm, am, s: gm.length*3 + am.length*2 + avg(b.reviews)}; }).filter(x=>x.gm.length||x.am.length).sort((x,y)=>y.s-x.s).slice(0,6);
-  $('#rec').innerHTML = out.map(x=>card(x.b).replace('</a>',`<div class="sm mute">Why: ${[...x.gm,...x.am].join(', ')}</div></a>`)).join('') || '<p class="mute">No match yet. Try different choices.</p>';
+  const say = b => topAdj(b.reviews).length ? ` Readers say it is ${esc(andList(topAdj(b.reviews)))}.` : '';
+  $('#top').innerHTML = out.length ? `<p class="note">💡 <b>If I were you, I would start with <a href="#/book/${out[0].b.id}">“${esc(out[0].b.title)}”</a>.</b>${say(out[0].b)}</p>` : '';
+  $('#rec').innerHTML = out.map(x=>card(x.b).replace('</a>',`<div class="sm why">${why(x)}</div></a>`)).join('') || '<p class="mute">No match yet. Try different choices.</p>';
 }
 function suggest(){
   app.innerHTML = `<h1>Suggest a book</h1><p class="mute">Tell us which book we should add next.</p>
@@ -269,6 +435,11 @@ function login(){
 function me(){
   const sv=books.filter(b=>savedIds().includes(b.id)), mine=user?books.flatMap(b=>b.reviews.filter(r=>r.user_id===user.id).map(r=>({...r,b}))):[];
   app.innerHTML=`<h1>${user?'Hi, '+esc(uname(user)):'My reading list'}</h1>${user?`<p class="mute">${esc(user.email)} · <a href="#/" id="lo">Log out</a>${admin?' · <a href="#/admin">Admin panel</a>':''}</p>`:'<p class="mute"><a href="#/login">Log in</a> to keep all your reviews in one place.</p>'}
+  ${(()=>{ const mr = myReviews(), fav = topAdj(mr), gs = topAdj(mr.map(r=>({g:books.find(b=>b.id==r.book_id)?.genres||[]})),'g',2);
+    return `<div class="row" style="margin-top:18px"><div class="card"><span class="stat">${mr.length}</span><span class="sm">book${mr.length==1?'':'s'} reviewed</span></div>
+    <div class="card"><span class="stat">${mr.length?avg(mr).toFixed(1):'–'}</span><span class="sm">average stars you give</span></div>
+    <div class="card"><span class="stat">${sv.length}</span><span class="sm">book${sv.length==1?'':'s'} saved for later</span></div></div>
+    ${mr.length?`<p>You usually describe books as <b>${esc(andList(fav))||'…'}</b>${gs.length?` and you seem to enjoy <b>${esc(andList(gs.map(g=>gname(g))))}</b>`:''}. <a href="#/for-you">See books for you →</a></p>`:''}`; })()}
   <h2>Saved books</h2><div class="grid">${sv.map(card).join('')||'<p class="mute">Nothing saved yet. Open a book and press Save for later.</p>'}</div>
   ${user?`<h2>My reviews (${mine.length})</h2>${mine.map(r=>`<div class="rev"><a href="#/book/${r.b.id}"><b>${esc(r.b.title)}</b></a> <span class="pct">${'★'.repeat(r.rating)}</span><p style="margin:4px 0">${esc(r.body)}</p><button class="btn alt" data-del="${r.id}">Delete</button></div>`).join('')||'<p class="mute">You have not reviewed any books yet.</p>'}`:''}`;
   $('#lo')?.addEventListener('click',async e=>{ e.preventDefault(); await sb.auth.signOut(); location.hash='#/'; });
@@ -278,7 +449,7 @@ const twice = (btn,fn) => btn.onclick = () => { if(btn.dataset.s) fn(); else { b
 async function adminView(){
   if(!admin){ app.innerHTML='<h1>Admin</h1><p>You need an admin account. See the README: "Make yourself admin".</p>'; return; }
   const {data:sug,error:se}=await sb.from('suggestions').select('*').order('created_at',{ascending:false});
-  app.innerHTML=`<h1>Admin panel</h1><h2>Add a book</h2><form id="bf"><input name="t" placeholder="Title" required><input name="a" placeholder="Author" required><input name="y" type="number" placeholder="Year"><textarea name="d" rows="3" placeholder="Description"></textarea><input name="c" placeholder="Cover image URL"><input name="p" placeholder="PDF link (Google Drive or any URL)"><input name="g" placeholder="Genres, separated by commas"><button class="btn">Add book</button><div id="msg"></div></form>
+  app.innerHTML=`<h1>Admin panel</h1><h2>Add a book</h2><form id="bf"><input name="t" placeholder="Title" required><input name="a" placeholder="Author" required><input name="y" type="number" placeholder="Year"><textarea name="d" rows="3" placeholder="Description"></textarea><input name="c" placeholder="Cover image URL"><input name="p" placeholder="PDF link (Google Drive or any URL)"><input name="g" placeholder="Genres, separated by commas"><input name="f" placeholder="Film adaptation, e.g. The Hobbit (2012) — leave empty if none"><textarea name="ch" rows="3" placeholder="Main characters, one per line: Name – short description"></textarea><button class="btn">Add book</button><div id="msg"></div></form>
   <h2>Suggestions (${sug?.length||0})</h2>${se?`<div class="err">Could not load suggestions: ${esc(se.message)} ${hint(se)}</div>`:''}${(sug||[]).map(x=>`<div class="rev"><b>${esc(x.title)}</b> <span class="mute">${esc(x.author||'')}</span><p class="sm" style="margin:2px 0">${esc(x.note||'')}</p><button class="btn alt" data-sd="${x.id}">Delete</button></div>`).join('')||'<p class="mute">No suggestions yet.</p>'}
   <h2>All books (${books.length})</h2>${books.map(b=>`<div class="rev">${esc(b.title)} <button class="btn alt" data-bd="${b.id}">Delete</button></div>`).join('')}`;
   // deletes used to ignore errors, so a failed delete looked like it worked
@@ -287,18 +458,50 @@ async function adminView(){
   document.querySelectorAll('[data-bd]').forEach(x=>twice(x,del('books',x.dataset.bd,x,async()=>{ await load(); adminView(); })));
   $('#bf').onsubmit=async e=>{ e.preventDefault(); const d=new FormData(e.target), m=$('#msg'), v=k=>d.get(k).trim();
     try{ const names=[...new Set(v('g').split(',').map(x=>x.trim()).filter(Boolean))];
-      const {data:b,error}=await sb.from('books').insert({title:v('t'),author:v('a'),year:+v('y')||null,description:v('d')||null,cover_url:v('c')||null,pdf_url:v('p')||null}).select().single(); if(error) throw error;
+      // "Name – description" per line (a dash or hyphen with spaces around it separates the two)
+      const chars = v('ch').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{ const [name,...rest]=l.split(/\s+[–—-]\s+/); return {name:name.trim(), about:rest.join(' – ').trim()}; });
+      const {data:b,error}=await sb.from('books').insert({title:v('t'),author:v('a'),year:+v('y')||null,description:v('d')||null,cover_url:v('c')||null,pdf_url:v('p')||null,
+        ...(v('f')?{film:v('f')}:{}), ...(chars.length?{characters:chars}:{})}).select().single(); if(error) throw error;
       if(names.length){ const {error:e0}=await sb.from('genres').upsert(names.map(name=>({name})),{onConflict:'name',ignoreDuplicates:true}); if(e0) throw e0;
         const {data:gs,error:e1}=await sb.from('genres').select('id,name').in('name',names); if(e1) throw e1;
         const {error:e2}=await sb.from('book_genres').insert(gs.map(g=>({book_id:b.id,genre_id:g.id}))); if(e2) throw e2; }
       await load(); adminView(); }catch(err){ m.innerHTML=`<div class="err">${esc(err.message)} ${hint(err)}</div>`; } };
 }
+$('#team').textContent = andList(TEAM);
 const root=document.documentElement;
 try{ const t=localStorage.getItem('pw_theme'); if(t) root.dataset.theme=t; }catch{}
 $('#th').onclick=()=>{ const t=(root.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'?'light':'dark'; root.dataset.theme=t; try{localStorage.setItem('pw_theme',t)}catch{} };
 async function route(){
   const [v,id] = location.hash.slice(2).split('/'); window.scrollTo(0,0);
-  ({'':home,book:()=>detail(id),read:()=>reader(id),compare,'for-you':foryou,suggest,login,me,admin:adminView}[v]||home)();
+  ({'':home,book:()=>detail(id),read:()=>reader(id),compare,'for-you':foryou,suggest,login,me,admin:adminView,about}[v]||home)();
+}
+function about(){
+  const nRev = books.reduce((s,b)=>s+b.reviews.length,0);
+  app.innerHTML = `<h1>About this project</h1><p class="mute">Grade 10 English · Unit 2: Stories · Project option 2b: Digital Book Reviewer, "Build Your Own Goodreads"</p>
+  <h2>Our driving question</h2><blockquote>How can we design a digital platform that helps readers discover books?</blockquote>
+  <p>Our answer is Pagewise. Readers can search for books, filter them by genre, read honest reviews and write their own. The site compares books and genres and explains the results in full sentences. It also recommends books that match what each reader likes. Right now it has <b>${books.length} books</b>, <b>${nRev} reviews</b> and <b>${allGenres().length} genres</b>.</p>
+  <h2>What you can do</h2><ul class="prose">
+   <li><a href="#/">All books</a>: search by title or author, filter by genre and sort by rating, year or title.</li>
+   <li>Book pages: read reviews, give a rating from 1 to 5 stars and describe the book and its characters with adjectives. For some books you can also say whether the book or the film is better.</li>
+   <li><a href="#/compare">Compare</a>: compare two books or two genres with comparative sentences ("more gripping than") and see superlatives ("the funniest book").</li>
+   <li><a href="#/for-you">For you</a>: get recommendations as conditional sentences ("If you like fantasy books, you should read…").</li>
+   <li><a href="#/me">My list</a>: save books for later and see your reading statistics. Free textbooks can be read or downloaded as PDFs.</li></ul>
+  <h2>How it works</h2><dl class="terms">
+   <dt>Frontend</dt><dd>The part of the website that users see and click. We built it with HTML (structure), CSS (design, dark mode, layouts for phones) and JavaScript (everything interactive).</dd>
+   <dt>Backend</dt><dd>The part that stores and protects the data. We use Supabase, an online service that gives us a database, user accounts and an API.</dd>
+   <dt>Database</dt><dd>A PostgreSQL database with tables for books, genres, reviews, suggestions and admins. Security rules (Row Level Security) decide who can read, add or delete each row.</dd>
+   <dt>API</dt><dd>The way the frontend talks to the backend. When you post a review, JavaScript sends it to the Supabase API, which saves it in the database.</dd>
+   <dt>Client and server</dt><dd>Your browser is the client: it asks for data. Supabase is the server: it answers with the books and reviews.</dd>
+   <dt>Authentication</dt><dd>Users can create an account with an email and a password. Logged-in users can delete their own reviews, and admins can add and delete books.</dd>
+   <dt>Search and filtering algorithm</dt><dd>When you type, JavaScript keeps only the books whose title or author contains your words and which belong to the chosen genre, then sorts them.</dd>
+   <dt>Recommendation algorithm</dt><dd>Every book gets points: 3 for each genre you like, 2 for each adjective you like that readers used for it, plus its average rating. The books with the most points are recommended first.</dd></dl>
+  <h2>The English we practised</h2><ul class="prose">
+   <li><b>Adjectives</b> to describe books (gripping, thoughtful) and characters (brave, selfish).</li>
+   <li><b>Comparatives and superlatives</b>: better than, more gripping than, the funniest, as good as.</li>
+   <li><b>Conditionals</b>: "If you like…, you should read…" and "If I were you, I would…".</li>
+   <li><b>Writing reviews</b>: summary, opinion, examples and recommendation. The review helper counts words, adjectives, comparisons and if-sentences.</li>
+   <li><b>Technical vocabulary</b>: frontend, backend, database, API, client, server.</li></ul>
+  <h2>Our team</h2><ul class="prose">${TEAM.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
 }
 (async()=>{ try{
   if(sb){ const {data}=await sb.auth.getSession(); user=data.session?.user||null; await checkAdmin();

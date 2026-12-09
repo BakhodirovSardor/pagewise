@@ -15,6 +15,8 @@ get recommendations, and open free textbook PDFs. Plain HTML/CSS/JavaScript, wit
 2. Open **SQL Editor → New query**, paste `supabase/schema.sql`, click **Run**.
    Then run **`supabase/upgrade.sql`** the same way. Without it, logged-in users cannot post reviews
    and the admin panel does not work (see "Accounts" below).
+   Then run **`supabase/upgrade2.sql`**. It adds main characters, film adaptations, character adjectives,
+   "book vs film" opinions, English descriptions and longer sample reviews.
    (To re-run schema.sql, delete the old tables first: Table Editor → each table → Delete.)
 3. Click **Connect** and copy the **Project URL** and **Publishable key** (`sb_publishable_...`).
 4. Paste both into `config.js`.
@@ -62,3 +64,15 @@ Open Supabase → **Table Editor → books** → Insert row. Put a link in `pdf_
    `insert into admins (user_id) select id from auth.users where email = 'YOUR@EMAIL.COM';`
    Log in again and open **My list → Admin panel** to add and delete books and read suggestions.
 4. Dark mode: the ◐ button in the header. Saved books: "Save for later" on any book (stored in the browser).
+
+## Team names
+Open `index.html`, find `const TEAM = [...]` near the top of the script and put your group's names there.
+They appear in the footer and on the About page.
+
+## English-practice features (Unit 2: Stories)
+- **Book pages:** main characters, adjectives for characters, "Book vs. film", share buttons, and a review helper
+  with sentence starters that counts words, adjectives, comparisons and if-sentences.
+- **Compare:** comparative sentences ("more gripping than", "as highly as") and superlatives ("the funniest book").
+- **For you:** recommendations as conditionals ("If you like…, you should read…", "If I were you, I would…"),
+  remembered choices, and a button that uses your saved and highly rated books.
+- **About:** the driving question, how the site works (frontend, backend, database, API) and the team.
