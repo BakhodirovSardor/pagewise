@@ -13,7 +13,9 @@ get recommendations, and open free textbook PDFs. Plain HTML/CSS/JavaScript, wit
 ## 1. Set up Supabase
 1. Create a project at supabase.com.
 2. Open **SQL Editor → New query**, paste `supabase/schema.sql`, click **Run**.
-   (To re-run it, delete the old tables first: Table Editor → each table → Delete.)
+   Then run **`supabase/upgrade.sql`** the same way. Without it, logged-in users cannot post reviews
+   and the admin panel does not work (see "Accounts" below).
+   (To re-run schema.sql, delete the old tables first: Table Editor → each table → Delete.)
 3. Click **Connect** and copy the **Project URL** and **Publishable key** (`sb_publishable_...`).
 4. Paste both into `config.js`.
 
@@ -24,7 +26,8 @@ npm run dev
 ```
 Open http://localhost:3000. The page reloads automatically when you save a file.
 No `npm install` is needed. Without keys in `config.js` the site shows sample books ("demo mode").
-To use another port: `PORT=4000 npm run dev` (Mac/Linux) or `set PORT=4000 && npm run dev` (Windows).
+To use another port: `PORT=4000 npm run dev` (Mac/Linux), `$env:PORT=4000; npm run dev` (Windows PowerShell)
+or `set PORT=4000&& npm run dev` (Windows cmd).
 
 ## 2. Put it on GitHub
 ```bash
@@ -47,5 +50,15 @@ Open Supabase → **Table Editor → books** → Insert row. Put a link in `pdf_
 
 ## Safety notes
 - Only the publishable key belongs in this repo. Never commit the secret / `service_role` key.
-- Visitors can read data and add reviews or suggestions. They cannot edit or delete anything.
-"# pagewise" 
+- Visitors can read data and add reviews or suggestions. Logged-in users can delete only their own reviews.
+  Only admins can add or delete books and read or delete suggestions.
+
+## Accounts, ratings and the admin panel
+1. In Supabase SQL Editor, run `supabase/schema.sql` first (new project only), then **`supabase/upgrade.sql`** (always).
+   This fixes rating permissions and adds accounts and admin permissions. It keeps your existing data.
+2. Accounts use email + password. For easy testing: Authentication → Sign In / Providers → Email → turn off "Confirm email".
+   Before launch, add your Vercel URL under Authentication → URL Configuration → Site URL.
+3. **Make yourself admin:** sign up on the site, then run in the SQL Editor:
+   `insert into admins (user_id) select id from auth.users where email = 'YOUR@EMAIL.COM';`
+   Log in again and open **My list → Admin panel** to add and delete books and read suggestions.
+4. Dark mode: the ◐ button in the header. Saved books: "Save for later" on any book (stored in the browser).

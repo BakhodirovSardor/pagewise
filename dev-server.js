@@ -12,19 +12,27 @@ const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; char
 const reloadScript = `<script>new EventSource('/__reload').onmessage=()=>location.reload()</script>`;
 const clients = new Set();
 
-fs.watch(root, { recursive: true }, (_, file) => {
-  if (file && /node_modules|\.git/.test(file)) return;
-  clients.forEach(res => res.write('data: reload\n\n'));
-});
+// Recursive watching is not supported on Linux before Node 20: fall back to no auto-reload instead of crashing.
+try {
+  let timer;
+  fs.watch(root, { recursive: true }, (_, file) => {
+    if (file && /node_modules|\.git/.test(file)) return;
+    clearTimeout(timer); // editors fire several events per save: reload once
+    timer = setTimeout(() => clients.forEach(res => res.write('data: reload\n\n')), 80);
+  });
+} catch (e) { console.warn('  Auto-reload is off (' + e.code + '). Refresh the page by hand after edits.'); }
 
 http.createServer((req, res) => {
-  const url = decodeURIComponent(req.url.split('?')[0]);
+  let url;
+  try { url = decodeURIComponent(req.url.split('?')[0]); }
+  catch { res.writeHead(400).end('Bad request'); return; } // a malformed URL like /%E0 used to crash the server
   if (url === '/__reload') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
     clients.add(res); req.on('close', () => clients.delete(res)); return;
   }
   let file = path.join(root, url === '/' ? 'index.html' : url);
-  if (!file.startsWith(root)) { res.writeHead(403).end('Forbidden'); return; }
+  // root + separator, so a sibling folder like "pagewise-old" cannot be reached with ../
+  if (file !== root && !file.startsWith(root + path.sep)) { res.writeHead(403).end('Forbidden'); return; }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found'); return; }
     const ext = path.extname(file);

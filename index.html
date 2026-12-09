@@ -5,18 +5,22 @@
 <title>Pagewise · Book reviews</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#16262d;--mute:#6b7d84;--teal:#0f9b8e;--teald:#0b7a70;--tint:#eef8f6;--line:#e4ecee;--bg:#fff;--card:#fff}
-@media(prefers-color-scheme:dark){:root{--ink:#e8f1f3;--mute:#98adb4;--tint:#12302d;--line:#27393e;--bg:#0f1a1d;--card:#16252a}}
+:root{--ink:#16262d;--mute:#6b7d84;--teal:#0f9b8e;--teald:#0b7a70;--tealt:#0b7a70;--tint:#eef8f6;--line:#e4ecee;--bg:#fff;--card:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#e8f1f3;--mute:#98adb4;--tealt:#5fd4c6;--tint:#12302d;--line:#27393e;--bg:#0f1a1d;--card:#16252a}}
+:root[data-theme=dark]{--ink:#e8f1f3;--mute:#98adb4;--tealt:#5fd4c6;--tint:#12302d;--line:#27393e;--bg:#0f1a1d;--card:#16252a}
 *{box-sizing:border-box}
 body{margin:0;font:400 16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg) radial-gradient(circle at 92% 8%,var(--tint) 0,transparent 28%) no-repeat}
 a{color:inherit}
+button{font:inherit}
 header,main,footer{max-width:960px;margin:0 auto;padding:0 20px}
 header{display:flex;align-items:center;gap:20px;padding-top:18px;padding-bottom:18px;flex-wrap:wrap}
 .logo{font:600 22px Fraunces,serif;text-decoration:none;margin-right:auto}
 nav a{margin-right:16px;text-decoration:none;font-size:14px;color:var(--mute)}
 nav a:hover{color:var(--ink)}
-.btn{display:inline-block;background:var(--teal);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:600 14px inherit;cursor:pointer;text-decoration:none}
-.btn:hover{background:var(--teald)}.btn.alt{background:var(--tint);color:var(--teald)}
+.btn{display:inline-block;background:var(--teal);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--teald)}.btn.alt{background:var(--tint);color:var(--tealt)}.btn.alt:hover{background:var(--line)}
+.pill{display:inline-block;background:var(--tint);color:var(--tealt);border-radius:99px;padding:2px 10px;font-size:13px;margin:0 6px 6px 0}
+.demo{max-width:960px;margin:0 auto;padding:0 20px}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 h1{font:600 40px/1.15 Fraunces,serif;margin:28px 0 8px}h2{font:600 24px Fraunces,serif;margin:36px 0 12px}
 .mute{color:var(--mute)}.sm{font-size:14px}
@@ -34,26 +38,30 @@ input[type=search]{flex:1;min-width:200px}
 .cover{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;font:600 20px/1.2 Fraunces,serif;color:#16262d;object-fit:cover}
 .pdf-badge{position:absolute;top:8px;right:8px;background:rgba(15,26,29,.82);color:#fff;font:800 11px/1 'Plus Jakarta Sans',sans-serif;padding:4px 7px;border-radius:6px;letter-spacing:.04em;backdrop-filter:blur(4px)}
 .reader{width:100%;height:calc(100vh - 190px);min-height:480px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:10px}
+.stars-f{border:0;padding:0;margin:0}.stars{display:inline-flex;flex-direction:row-reverse;gap:2px;position:relative}.stars input{position:absolute;opacity:0;width:1px;height:1px}.stars label{font-size:34px;line-height:1;cursor:pointer;color:var(--line)}.stars label:hover,.stars label:hover~label,.stars input:checked~label{color:#f5a623}.stars input:focus-visible+label{outline:3px solid var(--teal);border-radius:6px}
+header .btn{padding:7px 12px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
 .detail{display:grid;grid-template-columns:1fr 260px;gap:36px;align-items:start}
 @media(max-width:700px){.detail{grid-template-columns:1fr}.detail .cov{order:-1;max-width:220px}}
 .rev{border-top:1px solid var(--line);padding:12px 0}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:600px){.row{grid-template-columns:1fr}}
 form{display:grid;gap:12px;max-width:520px}
-.stat{font:800 34px 'Plus Jakarta Sans';color:var(--teald)}
+.stat{font:800 34px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--tealt)}
 .err{background:#fde8e8;color:#8a1c1c;padding:10px 14px;border-radius:10px;margin:12px 0}
 footer{padding-top:50px;padding-bottom:40px;text-align:center;color:var(--mute);font-size:14px}
 @media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-3px)}}
 </style></head><body>
 <header><a class="logo" href="#/">Pagewise</a>
-<nav><a href="#/">All books</a><a href="#/compare">Compare</a><a href="#/for-you">For you</a></nav>
-<a class="btn" href="#/suggest">Suggest a book</a></header>
+<nav><a href="#/">All books</a><a href="#/compare">Compare</a><a href="#/for-you">For you</a><a href="#/me">My list</a></nav>
+<button class="btn alt" id="th" aria-label="Switch light or dark mode">◐</button><a class="btn alt" id="acct" href="#/login">Log in</a><a class="btn" href="#/suggest">Suggest a book</a></header>
 <main id="app"></main>
 <footer>Pagewise · a class project about books we love</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-const sb = SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY ? supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+// typeof checks: a missing config.js or a blocked CDN must not crash the whole page
+const sb = typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL && typeof SUPABASE_PUBLISHABLE_KEY !== 'undefined' && SUPABASE_PUBLISHABLE_KEY && typeof supabase !== 'undefined'
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 const ADJ = ['gripping','inspiring','funny','slow','emotional','thoughtful','fast-paced','practical'];
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -93,11 +101,19 @@ DEMO_REV.forEach(r=>demoBooks[r[0]].reviews.push({reviewer_name:r[1],rating:r[2]
 
 // ---- data layer ----
 let books = [];
+let user=null, admin=false;
+// reviews.reviewer_name is limited to 40 chars in the database
+const uname = u => (u?.user_metadata?.name || u?.email?.split('@')[0] || 'reader').slice(0,40);
+const store = (k,v) => { try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||'[]'); localStorage.setItem(k,JSON.stringify(v)); }catch{ return []; } };
+const demoSaved = () => store('pw_demo_reviews'), savedIds = () => store('pw_saved');
+const saveDemo = r => store('pw_demo_reviews',[...demoSaved(),r]);
+const toggleSave = id => store('pw_saved', savedIds().includes(id) ? savedIds().filter(x=>x!=id) : [...savedIds(),id]);
+const hint = e => /permission|policy|row-level|violates/i.test(e.message||'') ? 'Fix: open Supabase → SQL Editor and run supabase/upgrade.sql, then try again.' : '';
 async function load(){
-  if(!sb){ books = demoBooks; return; }
-  const {data,error} = await sb.from('books').select('*, book_genres(genres(name)), reviews(*)').order('title');
+  if(!sb){ demoBooks.forEach(b=>b.seed=b.seed||b.reviews.slice()); const sv=demoSaved(); books = demoBooks.map(b=>({...b,reviews:[...b.seed,...sv.filter(r=>r.book_id==b.id)]})); return; }
+  const {data,error} = await sb.from('books').select('*, book_genres(genres(name)), reviews(*)').order('title').order('created_at',{referencedTable:'reviews',ascending:false});
   if(error) throw error;
-  books = data.map(b=>({...b, genres:b.book_genres.map(x=>x.genres.name)}));
+  books = data.map(b=>({...b, genres:(b.book_genres||[]).map(x=>x.genres?.name).filter(Boolean), reviews:b.reviews||[]}));
 }
 async function addRow(table,row,demoFn){
   if(!sb){ demoFn(); return; }
@@ -119,9 +135,12 @@ window.coverFallback = (img, title, color) => {
   img.replaceWith(div);
 };
 
+// Open Library returns an invisible 1x1 image for unknown covers unless ?default=false is set,
+// which made covers silently blank instead of falling back to the colored cover.
+const coverSrc = u => /covers\.openlibrary\.org/.test(u) && !/default=/.test(u) ? u + (u.includes('?')?'&':'?') + 'default=false' : u;
 const cover = b => `<div class="cover-wrap">${b.pdf_url ? '<span class="pdf-badge">PDF</span>' : ''}${
   b.cover_url
-    ? `<img class="cover" src="${esc(b.cover_url)}" alt="Cover of ${esc(b.title)}" loading="lazy" onerror="coverFallback(this, ${esc(JSON.stringify(b.title))}, ${esc(JSON.stringify(b.color||'#cfe9e5'))})">`
+    ? `<img class="cover" src="${esc(coverSrc(b.cover_url))}" alt="Cover of ${esc(b.title)}" loading="lazy" onerror="coverFallback(this, ${esc(JSON.stringify(b.title))}, ${esc(JSON.stringify(b.color||'#cfe9e5'))})">`
     : `<div class="cover" style="background:${esc(b.color||'#cfe9e5')}" role="img" aria-label="Cover of ${esc(b.title)}">${esc(b.title)}</div>`
 }</div>`;
 
@@ -130,7 +149,10 @@ const card = b => `<a class="card" href="#/book/${b.id}">${cover(b)}<h3>${esc(b.
 // ---- views ----
 
 // PDF helpers: Google Drive links become embeddable "preview" links
-const pdfLinks = url => { const m = String(url).match(/\/d\/([\w-]+)/) || String(url).match(/[?&]id=([\w-]+)/);
+const pdfLinks = url => { url = String(url);
+  const g = url.match(/gutenberg\.org\/(?:ebooks|cache\/epub)\/(\d+)/);
+  if(g) return {embed:`https://www.gutenberg.org/cache/epub/${g[1]}/pg${g[1]}-images.html`, download:`https://www.gutenberg.org/ebooks/${g[1]}.epub3.images`, open:`https://www.gutenberg.org/cache/epub/${g[1]}/pg${g[1]}-images.html`};
+  const m = /drive\.google\.com|docs\.google\.com/.test(url) && (url.match(/\/d\/([\w-]+)/) || url.match(/[?&]id=([\w-]+)/));
   return m ? {embed:`https://drive.google.com/file/d/${m[1]}/preview`, download:`https://drive.google.com/uc?export=download&id=${m[1]}`, open:`https://drive.google.com/file/d/${m[1]}/view`}
            : {embed:url, download:url, open:url}; };
 const isbn = b => (String(b.cover_url||'').match(/isbn\/(\d{10,13})/)||[])[1];
@@ -156,12 +178,13 @@ function home(){
   list();
 }
 function list(){
-  $('#chips').innerHTML = ['',...allGenres()].map(g=>`<button class="chip ${f.g===g?'on':''}" data-g="${esc(g)}">${g||'All genres'}</button>`).join('');
+  if(f.g && !allGenres().includes(f.g)) f.g = '';
+  $('#chips').innerHTML = ['',...allGenres()].map(g=>`<button type="button" class="chip ${f.g===g?'on':''}" data-g="${esc(g)}" aria-pressed="${f.g===g}">${esc(g||'All genres')}</button>`).join('');
   document.querySelectorAll('[data-g]').forEach(c=>c.onclick=()=>{f.g=c.dataset.g;list();});
   const q = f.q.toLowerCase();
   let r = books.filter(b=>(!f.g||b.genres.includes(f.g)) && (b.title+' '+b.author).toLowerCase().includes(q));
   r.sort((a,b)=> f.s==='title' ? a.title.localeCompare(b.title) : f.s==='new' ? (b.year||0)-(a.year||0) : avg(b.reviews)-avg(a.reviews));
-  $('#list').innerHTML = r.map(card).join('') || '<p class="mute">No books match. Try another word or genre, or suggest this book.</p>';
+  $('#list').innerHTML = r.map(card).join('') || '<p class="mute">No books match. Try another word or genre, or <a href="#/suggest">suggest this book</a>.</p>';
 }
 function detail(id){
   const b = books.find(x=>x.id==id); if(!b){ app.innerHTML='<p>Book not found. <a href="#/">Go back to all books</a></p>'; return; }
@@ -172,24 +195,32 @@ function detail(id){
   <p>${b.genres.map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</p>
   <p><span class="stat">${pct(b.reviews)}</span> <span class="mute sm">${b.reviews.length} review${b.reviews.length==1?'':'s'}${topAdj(b.reviews).length?' · readers say: '+topAdj(b.reviews).join(', '):''}</span></p>
   ${b.pdf_url ? `<div class="actions"><a class="btn" href="#/read/${b.id}">Read book</a><a class="btn alt" href="${esc(pdfLinks(b.pdf_url).download)}" target="_blank" rel="noopener">Download</a></div>` : (isbn(b) ? `<div class="actions"><a class="btn alt" href="https://openlibrary.org/isbn/${isbn(b)}" target="_blank" rel="noopener">Borrow from Open Library ↗</a></div><p class="sm mute" style="margin-top:-6px">This book is under copyright, so there is no free PDF. Open Library lends it for free.</p>` : '')}
-  <p><b>Description:</b> ${esc(b.description)}</p>
+  <p><button type="button" class="btn alt" id="sv"></button></p><p><b>Description:</b> ${esc(b.description)}</p>
   <h2>Reviews</h2>${b.reviews.map(r=>`<div class="rev"><b>${esc(r.reviewer_name)}</b> <span class="pct">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span><p style="margin:4px 0">${esc(r.body)}</p>${(r.adjectives||[]).map(a=>`<span class="pill">${esc(a)}</span>`).join('')}</div>`).join('') || '<p class="mute">No reviews yet. Be the first!</p>'}
-  <h2>Write a review</h2><form id="rf"><input name="n" placeholder="Your name" required maxlength="40" aria-label="Your name">
-  <select name="r" aria-label="Rating"><option value="5">★★★★★ Excellent</option><option value="4">★★★★ Good</option><option value="3">★★★ OK</option><option value="2">★★ Weak</option><option value="1">★ Poor</option></select>
+  <h2>Write a review</h2><form id="rf">${user?`<p class="sm mute">Posting as <b>${esc(uname(user))}</b></p>`:`<input name="n" placeholder="Your name" required maxlength="40" aria-label="Your name">`}
+  <fieldset class="stars-f"><legend class="sm">Your rating (click a star)</legend><div class="stars">${[5,4,3,2,1].map(n=>`<input type="radio" name="r" id="s${n}" value="${n}" required><label for="s${n}" title="${n} out of 5">★</label>`).join('')}</div></fieldset>
   <textarea name="t" rows="3" required maxlength="1000" placeholder="What did you think? Use adjectives!" aria-label="Your review"></textarea>
   <div class="chips">${ADJ.map(a=>`<label class="chip"><input type="checkbox" name="a" value="${a}">${a}</label>`).join('')}</div>
   <button class="btn">Post review</button><div id="msg"></div></form></div>
   <div class="cov">${cover(b)}</div></div>
   <h2>Read more</h2><div class="grid">${rest.map(card).join('')}</div>`;
-  $('#rf').onsubmit = async e => { e.preventDefault(); const d = new FormData(e.target);
-    const row = {book_id:b.id, reviewer_name:d.get('n').trim(), rating:+d.get('r'), body:d.get('t').trim(), adjectives:d.getAll('a')};
-    try{ await addRow('reviews',row,()=>b.reviews.push(row)); await load(); detail(id); }
-    catch(err){ $('#msg').innerHTML = `<div class="err">Could not save your review: ${esc(err.message)}</div>`; } };
+  const sv = () => $('#sv').textContent = savedIds().includes(b.id) ? '♥ Saved' : '♡ Save for later'; sv();
+  $('#sv').onclick = () => { toggleSave(b.id); sv(); };
+  $('#rf').onsubmit = async e => { e.preventDefault(); const d = new FormData(e.target), btn = e.target.querySelector('button[class=btn]');
+    const row = {book_id:b.id, reviewer_name:user?uname(user):d.get('n').trim(), rating:+d.get('r'), body:d.get('t').trim(), adjectives:d.getAll('a'), ...(user?{user_id:user.id}:{})};
+    // whitespace-only text passes "required" but fails the database check
+    if(!row.reviewer_name || !row.body){ $('#msg').innerHTML = '<div class="err">Please write your name and a few words about the book.</div>'; return; }
+    btn.disabled = true; // stop double posts from fast double-clicks
+    try{ await addRow('reviews',row,()=>saveDemo(row)); await load(); detail(id); }
+    catch(err){ btn.disabled = false; $('#msg').innerHTML = `<div class="err">Could not save your rating: ${esc(err.message)}. ${hint(err)}</div>`; } };
 }
 let cmp = ['',''];
 function compare(){
   const items = [...books.map(b=>({k:'b'+b.id,n:b.title,r:b.reviews,c:1})), ...allGenres().map(g=>({k:'g'+g,n:g+' (genre)',r:books.filter(b=>b.genres.includes(g)).flatMap(b=>b.reviews),c:books.filter(b=>b.genres.includes(g)).length}))];
-  if(!cmp[0]) cmp = [items[0].k, items[2].k];
+  if(items.length < 2){ app.innerHTML = '<h1>Compare</h1><p class="mute">Add at least two books to compare them.</p>'; return; }
+  // reset a choice that no longer exists (e.g. the book was deleted)
+  if(!items.some(x=>x.k===cmp[0])) cmp[0] = items[0].k;
+  if(!items.some(x=>x.k===cmp[1])) cmp[1] = (items[2]||items[1]).k;
   const sel = i => `<select id="c${i}" aria-label="Item ${i+1}">${items.map(x=>`<option value="${esc(x.k)}" ${x.k===cmp[i]?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
   const col = i => { const x = items.find(y=>y.k===cmp[i]); return `<div class="card">${sel(i)}<p class="stat">${pct(x.r)}</p><p class="sm">${x.r.length} reviews · ${x.c} book${x.c==1?'':'s'}<br>Common words: <b>${topAdj(x.r).join(', ')||'none yet'}</b></p></div>`; };
   app.innerHTML = `<h1>Compare</h1><p class="mute">Pick two books or two genres. Which one is higher rated?</p><div class="row">${col(0)}${col(1)}</div>`;
@@ -215,13 +246,65 @@ function suggest(){
   <form id="sf"><input name="t" placeholder="Book title" required maxlength="150" aria-label="Book title"><input name="a" placeholder="Author" maxlength="150" aria-label="Author">
   <textarea name="n" rows="3" maxlength="500" placeholder="Why should we add it?" aria-label="Why"></textarea><button class="btn">Send suggestion</button><div id="msg"></div></form>`;
   $('#sf').onsubmit = async e => { e.preventDefault(); const d = new FormData(e.target);
-    try{ await addRow('suggestions',{title:d.get('t').trim(),author:d.get('a').trim(),note:d.get('n').trim()},()=>{}); $('#msg').innerHTML='<p class="pct">Thank you! Your suggestion was sent.</p>'; e.target.reset(); }
+    if(!d.get('t').trim()){ $('#msg').innerHTML = '<div class="err">Please write the book title.</div>'; return; }
+    try{ await addRow('suggestions',{title:d.get('t').trim(),author:d.get('a').trim(),note:d.get('n').trim()},()=>{}); $('#msg').innerHTML = sb ? '<p class="pct">Thank you! Your suggestion was sent.</p>' : '<p class="mute">Demo mode: suggestions are not saved. Add your Supabase keys to config.js to collect them.</p>'; e.target.reset(); }
     catch(err){ $('#msg').innerHTML = `<div class="err">Could not send: ${esc(err.message)}</div>`; } };
 }
+const nav = () => { const a=$('#acct'); a.textContent = user ? uname(user) : 'Log in'; a.href = user ? '#/me' : '#/login'; };
+async function checkAdmin(){ admin=false; if(sb&&user){ const {data}=await sb.from('admins').select('user_id').eq('user_id',user.id); admin=!!(data&&data.length); } }
+let mode='in';
+function login(){
+  if(!sb){ app.innerHTML='<h1>Accounts</h1><p>Accounts need Supabase. Add your keys to <code>config.js</code> first.</p>'; return; }
+  if(user){ location.hash='#/me'; return; }
+  app.innerHTML=`<h1>${mode==='in'?'Log in':'Create account'}</h1><form id="af">${mode==='up'?'<input name="n" placeholder="Display name" required maxlength="40" aria-label="Display name" autocomplete="nickname">':''}<input name="e" type="email" placeholder="Email" required autocomplete="email" aria-label="Email"><input name="p" type="password" placeholder="Password (6+ characters)" required minlength="6" aria-label="Password" autocomplete="${mode==='in'?'current-password':'new-password'}"><button class="btn">${mode==='in'?'Log in':'Sign up'}</button><div id="msg"></div></form><p class="sm"><a href="#/login" id="sw">${mode==='in'?'No account? Create one':'Have an account? Log in'}</a></p>`;
+  $('#sw').onclick=e=>{e.preventDefault();mode=mode==='in'?'up':'in';login();};
+  $('#af').onsubmit=async e=>{ e.preventDefault(); const d=new FormData(e.target), b=e.target.querySelector('button'); b.disabled=true;
+    const r = mode==='in' ? await sb.auth.signInWithPassword({email:d.get('e').trim(),password:d.get('p')}) : await sb.auth.signUp({email:d.get('e').trim(),password:d.get('p'),options:{data:{name:d.get('n').trim()}}});
+    b.disabled=false;
+    if(r.error){ $('#msg').innerHTML=`<div class="err">${esc(r.error.message)}</div>`; return; }
+    if(!r.data.session){ $('#msg').innerHTML='<p class="pct">Check your email to confirm your account, then log in.</p>'; return; }
+    // set the user now so My list shows the account right away (onAuthStateChange runs later)
+    user=r.data.session.user; await checkAdmin(); nav(); location.hash='#/me'; };
+}
+function me(){
+  const sv=books.filter(b=>savedIds().includes(b.id)), mine=user?books.flatMap(b=>b.reviews.filter(r=>r.user_id===user.id).map(r=>({...r,b}))):[];
+  app.innerHTML=`<h1>${user?'Hi, '+esc(uname(user)):'My reading list'}</h1>${user?`<p class="mute">${esc(user.email)} · <a href="#/" id="lo">Log out</a>${admin?' · <a href="#/admin">Admin panel</a>':''}</p>`:'<p class="mute"><a href="#/login">Log in</a> to keep all your reviews in one place.</p>'}
+  <h2>Saved books</h2><div class="grid">${sv.map(card).join('')||'<p class="mute">Nothing saved yet. Open a book and press Save for later.</p>'}</div>
+  ${user?`<h2>My reviews (${mine.length})</h2>${mine.map(r=>`<div class="rev"><a href="#/book/${r.b.id}"><b>${esc(r.b.title)}</b></a> <span class="pct">${'★'.repeat(r.rating)}</span><p style="margin:4px 0">${esc(r.body)}</p><button class="btn alt" data-del="${r.id}">Delete</button></div>`).join('')||'<p class="mute">You have not reviewed any books yet.</p>'}`:''}`;
+  $('#lo')?.addEventListener('click',async e=>{ e.preventDefault(); await sb.auth.signOut(); location.hash='#/'; });
+  document.querySelectorAll('[data-del]').forEach(x=>twice(x,async()=>{ const {error}=await sb.from('reviews').delete().eq('id',x.dataset.del); if(error){x.textContent='Failed: '+error.message;return;} await load(); me(); }));
+}
+const twice = (btn,fn) => btn.onclick = () => { if(btn.dataset.s) fn(); else { btn.dataset.s=1; btn.textContent='Sure? Click again'; } };
+async function adminView(){
+  if(!admin){ app.innerHTML='<h1>Admin</h1><p>You need an admin account. See the README: "Make yourself admin".</p>'; return; }
+  const {data:sug,error:se}=await sb.from('suggestions').select('*').order('created_at',{ascending:false});
+  app.innerHTML=`<h1>Admin panel</h1><h2>Add a book</h2><form id="bf"><input name="t" placeholder="Title" required><input name="a" placeholder="Author" required><input name="y" type="number" placeholder="Year"><textarea name="d" rows="3" placeholder="Description"></textarea><input name="c" placeholder="Cover image URL"><input name="p" placeholder="PDF link (Google Drive or any URL)"><input name="g" placeholder="Genres, separated by commas"><button class="btn">Add book</button><div id="msg"></div></form>
+  <h2>Suggestions (${sug?.length||0})</h2>${se?`<div class="err">Could not load suggestions: ${esc(se.message)} ${hint(se)}</div>`:''}${(sug||[]).map(x=>`<div class="rev"><b>${esc(x.title)}</b> <span class="mute">${esc(x.author||'')}</span><p class="sm" style="margin:2px 0">${esc(x.note||'')}</p><button class="btn alt" data-sd="${x.id}">Delete</button></div>`).join('')||'<p class="mute">No suggestions yet.</p>'}
+  <h2>All books (${books.length})</h2>${books.map(b=>`<div class="rev">${esc(b.title)} <button class="btn alt" data-bd="${b.id}">Delete</button></div>`).join('')}`;
+  // deletes used to ignore errors, so a failed delete looked like it worked
+  const del = (table,id,btn,after) => async()=>{ const {error}=await sb.from(table).delete().eq('id',id); if(error){ btn.textContent='Failed: '+error.message; return; } await after(); };
+  document.querySelectorAll('[data-sd]').forEach(x=>twice(x,del('suggestions',x.dataset.sd,x,adminView)));
+  document.querySelectorAll('[data-bd]').forEach(x=>twice(x,del('books',x.dataset.bd,x,async()=>{ await load(); adminView(); })));
+  $('#bf').onsubmit=async e=>{ e.preventDefault(); const d=new FormData(e.target), m=$('#msg'), v=k=>d.get(k).trim();
+    try{ const names=[...new Set(v('g').split(',').map(x=>x.trim()).filter(Boolean))];
+      const {data:b,error}=await sb.from('books').insert({title:v('t'),author:v('a'),year:+v('y')||null,description:v('d')||null,cover_url:v('c')||null,pdf_url:v('p')||null}).select().single(); if(error) throw error;
+      if(names.length){ const {error:e0}=await sb.from('genres').upsert(names.map(name=>({name})),{onConflict:'name',ignoreDuplicates:true}); if(e0) throw e0;
+        const {data:gs,error:e1}=await sb.from('genres').select('id,name').in('name',names); if(e1) throw e1;
+        const {error:e2}=await sb.from('book_genres').insert(gs.map(g=>({book_id:b.id,genre_id:g.id}))); if(e2) throw e2; }
+      await load(); adminView(); }catch(err){ m.innerHTML=`<div class="err">${esc(err.message)} ${hint(err)}</div>`; } };
+}
+const root=document.documentElement;
+try{ const t=localStorage.getItem('pw_theme'); if(t) root.dataset.theme=t; }catch{}
+$('#th').onclick=()=>{ const t=(root.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'?'light':'dark'; root.dataset.theme=t; try{localStorage.setItem('pw_theme',t)}catch{} };
 async function route(){
   const [v,id] = location.hash.slice(2).split('/'); window.scrollTo(0,0);
-  ({'':home,book:()=>detail(id),read:()=>reader(id),compare,'for-you':foryou,suggest}[v]||home)();
+  ({'':home,book:()=>detail(id),read:()=>reader(id),compare,'for-you':foryou,suggest,login,me,admin:adminView}[v]||home)();
 }
-(async()=>{ try{ await load(); route(); addEventListener('hashchange',route); if(!sb) app.insertAdjacentHTML('afterbegin','<p class="sm mute">Demo mode: sample books, nothing is saved. Add your Supabase keys to go live.</p>'); }
- catch(e){ app.innerHTML = `<div class="err">Could not load books: ${esc(e.message)}. Check your Supabase URL, key and that schema.sql was run.</div>`; } })();
+(async()=>{ try{
+  if(sb){ const {data}=await sb.auth.getSession(); user=data.session?.user||null; await checkAdmin();
+    sb.auth.onAuthStateChange((_,ss)=>setTimeout(async()=>{ user=ss?.user||null; await checkAdmin(); nav(); if(/^#\/(me|login|admin)/.test(location.hash)) route(); },0)); }
+  nav(); await load(); route(); addEventListener('hashchange',route);
+  // put the banner outside #app so it does not vanish on the first page change
+  if(!sb) app.insertAdjacentHTML('beforebegin','<p class="sm mute demo">Demo mode: sample books. Your ratings are saved only in this browser. Add your Supabase keys to go live.</p>');
+ }catch(e){ app.innerHTML = `<div class="err">Could not load books: ${esc(e.message)}. Check your Supabase URL, key and that schema.sql was run. ${hint(e)}</div>`; } })();
 </script></body></html>

@@ -65,7 +65,7 @@ insert into books (title, author, year, color, cover_url, pdf_url, description) 
   'Why We Sleep',
   'Matthew Walker',
   2017,
-  '#1f2a56',
+  '#c9d3f5',
   'https://covers.openlibrary.org/b/isbn/9781501144318-L.jpg',
   null,
   'A sleep scientist explains how good sleep makes us healthier, safer, smarter and more productive.'
